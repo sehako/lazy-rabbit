@@ -10,7 +10,7 @@ description: 연결된 문서 저장소의 workflow.md(대상별 프로필과 �
 
 # 프로필 작성
 
-먼저 `../butler/references/config.md`에 따라 개인 설정과 주 코드 루트의 `.stupid-rabbit/docs` 링크를 확인한다.
+먼저 `../butler/references/config.md`에 따라 개인 설정과 현재 작업 루트의 `docsLink`로 지정한 문서 링크를 확인한다.
 
 `workflow.md`를 만들거나 갱신한다. 이 문서는 butler, write-spec, write-mockup, do-feat, do-fix, do-refactor가 읽는 프로젝트별 설정이다. 프로젝트마다 다른 정보는 스킬 본문이 아니라 이 문서에 둔다.
 
@@ -61,7 +61,7 @@ description: 연결된 문서 저장소의 workflow.md(대상별 프로필과 �
 - 문서 저장소에서 `git add -- workflow.md` 후 `git commit -m "메시지" -- workflow.md`로 이 문서만 커밋한다. 빈 저장소면 이 커밋이 main의 첫 커밋이다. 다른 변경은 섞지 않는다.
 - 메시지는 프로젝트의 커밋 규칙을 따른다.
 - 푸시하지 않는다.
-- 모든 코드 워크트리는 주 코드 루트의 문서 링크를 통해 같은 프로필을 읽는다.
+- 모든 코드 워크트리는 각 작업 루트의 문서 링크를 통해 같은 프로필을 읽는다.
 
 ### 7. 보고
 

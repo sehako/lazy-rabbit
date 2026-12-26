@@ -1,4 +1,5 @@
 {
+  "docsLink": "docs",
   "finishMode": "pr",
   "mergeMethod": "squash"
 }

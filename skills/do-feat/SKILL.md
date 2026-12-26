@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # 기능 구현
 
-먼저 `../butler/references/config.md`에 따라 개인 설정과 주 코드 루트의 `.stupid-rabbit/docs` 링크를 확인한다.
+먼저 `../butler/references/config.md`에 따라 개인 설정과 현재 작업 루트의 `docsLink`로 지정한 문서 링크를 확인한다.
 
 승인된 스펙을 구현한다. 스펙과 승인된 목업이 구현의 기준이고, 두 근거에 없는 것은 구현하지 않는다.
 
@@ -25,7 +25,7 @@ disable-model-invocation: true
 
 - 연결된 워크트리 안인지 확인한다(`git rev-parse --git-dir`와 `git rev-parse --git-common-dir`가 다르면 연결된 워크트리다). 현재 브랜치가 `feat/`로 시작하는지도 확인한다.
 - 공통 설정의 승인본 찾기 절차로 전달받은 스펙 상대 경로와 승인 SHA를 확인한다.
-- 위치나 승인본이 어긋나면 중단한다. 생성 중 설정 기록 실패라면 실패 보고를 첨부해 `butler`로 기존 워크트리의 설정 복구를 요청하도록 안내한다.
+- 위치나 승인본이 어긋나면 중단한다. 생성 중 설정 연결 또는 기록 실패라면 실패 보고를 첨부해 `butler`로 기존 워크트리의 설정 복구를 요청하도록 안내한다.
 
 ### 2. 읽기
 

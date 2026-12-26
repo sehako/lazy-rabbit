@@ -10,7 +10,7 @@ description: 독립된 구현 단위 여러 개에 걸친 큰 요청을 단위�
 
 # 큰 요청 나누기
 
-먼저 `../butler/references/config.md`에 따라 개인 설정과 주 코드 루트의 `.stupid-rabbit/docs` 링크를 확인한다.
+먼저 `../butler/references/config.md`에 따라 개인 설정과 현재 작업 루트의 `docsLink`로 지정한 문서 링크를 확인한다.
 
 큰 요청을 독립된 구현 단위로 나누고 추천 순서를 **채팅으로만** 안내한다. 순서를 정하는 것은 사용자다. 이 스킬은 현재 구현을 바탕으로 추천할 뿐이다.
 

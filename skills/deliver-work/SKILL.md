@@ -7,7 +7,7 @@ description: 검증과 커밋을 마친 작업을 프로젝트 설정에 따라 
 
 ## 설정
 
-`../butler/references/config.md`에 따라 주 코드 루트의 개인 설정에서 `finishMode`와 `mergeMethod`를 읽는다. feat은 공통 설정의 승인본 찾기 절차로 스펙을 확인한다.
+`../butler/references/config.md`에 따라 현재 작업 루트의 개인 설정에서 `finishMode`와 `mergeMethod`를 읽는다. feat은 공통 설정의 승인본 찾기 절차로 스펙을 확인한다.
 
 검증과 변경 검사가 통과했고 커밋되지 않은 변경이 없는지 확인한다. 기준 브랜치는 `git config --get branch.현재브랜치.baseBranch`로 읽고 없으면 묻는다. 현재 브랜치와 기준이 같거나 전달할 커밋이 없으면 중단한다. 설정은 실행 환경의 권한이나 프로젝트의 명시적 금지를 우회하지 않는다. 설정과 기존 지침이 충돌하면 환경 설정 갱신이 필요함을 알린다.
 

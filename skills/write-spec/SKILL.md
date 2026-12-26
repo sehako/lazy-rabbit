@@ -10,7 +10,7 @@ description: 독립된 구현 단위 하나(백엔드 API 하나, 프런트엔�
 
 # 스펙 작성
 
-먼저 `../butler/references/config.md`에 따라 개인 설정과 주 코드 루트의 `.stupid-rabbit/docs` 링크를 확인한다.
+먼저 `../butler/references/config.md`에 따라 개인 설정과 현재 작업 루트의 `docsLink`로 지정한 문서 링크를 확인한다.
 
 스펙은 **무엇이 되어야 하는가**만 쓴다. 구현은 에이전트에게 맡기므로 어떻게 만들지는 쓰지 않는다. 사용자가 승인한 스펙이 구현의 시작 신호다.
 
