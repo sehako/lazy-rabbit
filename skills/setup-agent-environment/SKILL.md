@@ -35,7 +35,7 @@ Claude 역할은 플러그인의 `agents/`에서 제공한다. 역할 설치는 
 
 ### 1. 현재 상태 확인
 
-`../butler/references/config.md`의 주 코드 루트에서 위 표의 설치 위치가 있는지 읽는다. `.claude/settings.json`은 `permissions`와 `outputStyle`, `.codex/config.toml`은 `approval_policy`, `sandbox_mode`, `sandbox_workspace_write`를 읽는다. 다른 `.codex/rules/*.rules`에 기존 push prompt나 금지 규칙이 있는지도 확인한다. 설정과 문서 저장소는 없어도 설치를 진행할 수 있다. 이 단계에서는 변경하지 않는다.
+`../butler/references/config.md`의 주 코드 루트에서 위 표의 설치 위치가 있는지 읽는다. 단, butler가 새 워크트리 보완을 요청하면 승인된 지침·권한·도구 설정·역할만 그 워크트리에서 확인하고 설치한다. 주 코드 루트의 개인 설정과 문서 링크는 그대로 공유하고 4단계의 개인 설정·문서 링크 설치는 건너뛴다. `.claude/settings.json`은 `permissions`와 `outputStyle`, `.codex/config.toml`은 `approval_policy`, `sandbox_mode`, `sandbox_workspace_write`를 읽는다. 다른 `.codex/rules/*.rules`에 기존 push prompt나 금지 규칙이 있는지도 확인한다. 설정과 문서 저장소는 없어도 설치를 진행할 수 있다. 이 단계에서는 변경하지 않는다.
 
 ### 2. 설치 계획 확인
 
