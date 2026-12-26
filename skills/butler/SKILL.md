@@ -31,7 +31,9 @@ disable-model-invocation: true
 
 ### 0. 에이전트 환경 확인
 
-`.agent-workflow.json`, `AGENTS.md`, `CLAUDE.md`, 사용 중인 도구의 권한 규칙(Claude Code는 `.claude/settings.json`의 `permissions`, Codex는 `.codex/rules/`) 중 없는 것이 있으면 사용자에게 알리고 승인받아 `setup-agent-environment`를 호출한다. 승인하지 않으면 중단하지 않고 1단계로 간다. 이미 있는 파일이 템플릿과 다른 것은 의도한 설정일 수 있으므로 묻지 않는다. 한 세션에서 거절했으면 다시 묻지 않는다.
+`references/config.md`에 따라 주 코드 루트의 설정을 확인한다. 설정이나 문서 링크가 없거나 Git에서 무시되지 않으면 필요한 설치 항목을 알리고 승인을 받아 `setup-agent-environment`를 호출한다. 설치 후 설정을 다시 읽는다. 거절했거나 설정, 문서 링크와 로컬 제외를 확인할 수 없으면 중단한다.
+
+`AGENTS.md`, `CLAUDE.md`, 사용 중인 도구의 권한 규칙(Claude Code는 `.claude/settings.json`의 `permissions`, Codex는 `.codex/rules/`) 중 없는 것이 있으면 사용자에게 알리고 승인받아 `setup-agent-environment`를 호출한다. 승인하지 않으면 선택 항목을 건너뛴다. 이미 있는 파일이 템플릿과 다른 것은 의도한 설정일 수 있으므로 묻지 않는다. 한 세션에서 거절했으면 다시 묻지 않는다.
 
 Codex에서 설계·검토 역할이 로드되지 않았다면 `setup-agent-environment`의 역할 설치 항목을 안내한다. 설치를 건너뛰면 해당 역할이 필요한 단계에서 "역할 위임" 절의 대체 승인 절차를 따른다.
 
@@ -39,11 +41,11 @@ Codex의 `.codex/config.toml`이 없거나 사용자가 반복 승인 문제를 
 
 ### 1. 프로필 확인
 
-`docs/workflow.md`를 읽는다. 다음 중 하나이면 사용자에게 알리고 승인받아 `write-profile`을 호출한다. 승인하지 않으면 중단한다.
+`workflow.md`를 읽는다. 다음 중 하나이면 사용자에게 알리고 승인받아 `write-profile`을 호출한다. 승인하지 않으면 중단한다.
 
 - 문서가 없다.
 - 요청의 대상이 문서에 없다.
-- 문서가 가리키는 경로나 명령이 더 이상 존재하지 않는다.
+- 프로필이 가리키는 기존 경로나 검증 명령이 더 이상 존재하지 않는다. 아직 만들지 않은 산출물 경로는 제외한다.
 
 ### 2. 대상 판단
 

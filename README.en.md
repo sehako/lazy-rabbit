@@ -1,4 +1,4 @@
-# Agent Project Scaffold
+# stupid-rabbit
 
 [한국어 문서 (Korean)](README.md)
 
@@ -29,7 +29,7 @@ These READMEs explain the scaffold itself. After setup, delete them or replace t
    This changes the remote destination and preserves the scaffold's Git history. It does not push any files.
 
 3. Read [AGENTS.md](AGENTS.md) for the project guidelines and [CLAUDE.md](CLAUDE.md) for the Claude instructions.
-4. Install the `stupid-rabbit` plugin, then start code work with `/stupid-rabbit:butler` in Claude Code or the `stupid-rabbit:butler` skill in Codex. On first use the project settings document `docs/workflow.md` does not exist, so butler tells you, and `write-profile` creates it from the repository after you approve. See [Code work workflow](#code-work-workflow) for the full flow.
+4. Install the `stupid-rabbit` plugin, then start code work with `/stupid-rabbit:butler` in Claude Code or the `stupid-rabbit:butler` skill in Codex. On first use, approve personal settings and a local documentation repository. If the profile is missing, approve its creation by `write-profile`. See [Code work workflow](#code-work-workflow) for the full flow.
 5. Adapt the instructions and permissions to your project. Delete `README.md` and `README.en.md`, or replace their contents with your project's documentation. Then add your application code and commit and push to your new repository when ready.
 
 ## Install as a plugin
@@ -70,12 +70,27 @@ Then install `stupid-rabbit` from `/plugin` (Claude Code) or `/plugins` (Codex).
 
 ## Included workflows
 
+### Personal settings and external documents
+
+`setup-agent-environment` links `.stupid-rabbit/docs` in the primary code worktree to a separate local Git repository. The suggested destination is `~/Documents/stupid-rabbit/<project-directory>`. Open `.stupid-rabbit/docs/workflow.md` to read the profile. Only delivery settings go in `.stupid-rabbit/config.json`.
+
+```json
+{
+  "finishMode": "pr",
+  "mergeMethod": "squash"
+}
+```
+
+- Setup adds `/.stupid-rabbit/` to the code repository’s local `.git/info/exclude`. Linked code worktrees share the primary worktree’s link and settings. Access to the external target may require permission. The plugin never pushes the docs repository. Back it up separately.
+- Existing users should move and commit their profile and documents to the external repository’s `main` manually. Update references relative to its root. Default directories are `specs/`, `mockups/` and `data-structures/`.
+- Docs `main` holds approved designs, including features awaiting implementation. Code branches record the approval SHA in `branch.<branch>.specCommit`. Implementation and review read that revision until reapproval. Merging or closing a PR leaves documents unchanged. Revise abandoned designs manually.
+
 ### Code work workflow
 
 Code requests are split into feature (feat), bug fix (fix), and refactor, and you step in only where a person can judge: spec approval, decision questions, and PR review. The agent owns implementation details, and no further human-read documents are produced after the spec.
 
 ```text
-butler (entry point)
+butler (settings → profile → classification)
 ├─ feat      write-spec (approval) → create-worktree → [new session] do-feat
 ├─ fix       confirm request and goal → create-worktree → [new session] do-fix
 └─ refactor  confirm request and goal → create-worktree → [new session] do-refactor
@@ -83,28 +98,28 @@ Every path ends the same way: write-comments → check-diff → fix commits → 
 ```
 
 - feat also covers changes to existing features and refactors that need a spec change. Its target is one independent implementation unit (one backend API, one frontend screen, or one batch step). `feat-ticket` splits larger requests and advises in chat.
-- `create-worktree` only creates the branch and worktree, then stops. butler leaves a recommended prompt with what was agreed, and you start a new session at that path, invoke a `do-*` skill yourself, and paste the recommended prompt.
-- Project-specific information (what counts as one independent feature per target, required spec items, documents to read, verification commands, and common principles) lives in `docs/workflow.md`, which the skills read.
-- The workflow follows `.agent-workflow.json`: `pr` (default), `local-merge`, or `pr-merge`.
+- `create-worktree` commits approved feature documents on docs `main` and creates a code branch and worktree. Fixes and refactors only need a code worktree. butler leaves a recommended prompt with what was agreed, and you start a new session at that path, invoke a `do-*` skill yourself, and paste the recommended prompt.
+- Project-specific information (what counts as one independent feature per target, required spec items, documents to read, verification commands, and common principles) lives in `workflow.md`, which the skills read.
+- The workflow follows `.stupid-rabbit/config.json`: `pr` (default), `local-merge`, or `pr-merge`.
 
 | Skill | What it does | Invoked by |
 | --- | --- | --- |
 | `butler` | Judges the target and type of a request and points to the next skill. | You |
-| `write-profile` | Creates or updates `docs/workflow.md`. | butler (after approval) or you |
+| `write-profile` | Creates or updates `workflow.md`. | butler (after approval) or you |
 | `write-spec` | Writes or edits the spec for one independent unit, without implementation details. | butler or you |
 | `write-mockup` | Builds a mockup HTML before the spec without asking when the screen changes, and reports the behaviors and states it assumed. | write-spec |
 | `feat-ticket` | Splits a large request into independent units and advises in chat. | butler |
-| `create-worktree` | Creates the feature branch (with the spec commit) and worktree, then stops. | butler (after spec approval or goal confirmation) |
+| `create-worktree` | Commits approved feature documents in the docs repository and creates the code worktree. | butler (after spec approval or goal confirmation) |
 | `do-feat`, `do-fix`, `do-refactor` | Implement. | You (in the worktree session) |
 | `write-comments` | Cleans comments on changed functions so they state only the behavior each function is responsible for. Removes only the comments inside functions that this branch added and keeps the ones that were already there. | do-* |
 | `check-diff` | Uses subagents to check spec conformance and unnecessary changes. | do-* |
-| `write-pr` | Pushes and opens the pull request. | do-* |
-| `setup-agent-environment` | Installs AGENTS.md, CLAUDE.md, the attention-kind output style, and the permission rules (Claude Code, Codex), confirming each item. | butler (after approval) or you |
+| `deliver-work` | Delivers changes according to the configured mode. | do-* |
+| `write-pr` | Pushes and opens the pull request. | deliver-work or you |
+| `setup-agent-environment` | Sets up personal settings and local docs, then installs AGENTS.md, CLAUDE.md, the attention-kind output style, and the permission rules (Claude Code, Codex), confirming each item. | butler (after approval) or you |
 
 The skills only you invoke (`butler`, `do-*`) are kept from being invoked by the agent on its own through `disable-model-invocation` in Claude Code and `allow_implicit_invocation: false` in Codex.
 
-
-The Codex rules and Claude settings preapprove staging, commits, branch switches, worktree creation, origin pushes, and PR creation and viewing. The Claude settings also preapprove `git config branch.*` for recording the base branch. Force pushes, delete pushes, and pushes to `main` or `master` remain prohibited; PR merges are prohibited in the default `pr` mode. Codex does not preapprove `git config --local`: prefix rules cannot limit it to `branch.*` keys, and allowing all of it would let settings such as `core.fsmonitor` or aliases run arbitrary commands. Worktree creation therefore asks for approval once. Prefix rules check standard command forms but cannot block every option order or refspec. Skills must also check push arguments and destinations. These rules are not a security boundary.
+The Codex rules and Claude settings preapprove staging, commits, branch switches, worktree creation, origin pushes, and PR creation and viewing. The Claude settings also preapprove `git config branch.*` for recording the base branch and approved feature revision. Force pushes, delete pushes, and pushes to `main` or `master` remain prohibited; PR merges are prohibited in the default `pr` mode. Codex does not preapprove `git config --local`: prefix rules cannot limit it to `branch.*` keys, and allowing all of it would let settings such as `core.fsmonitor` or aliases run arbitrary commands. Recording branch settings may require approval. Prefix rules check standard command forms but cannot block every option order or refspec. Skills must also check push arguments and destinations. These rules are not a security boundary.
 
 `setup-agent-environment` also installs `.codex/config.toml` with `workspace-write`, `on-request`, and `network_access = true`. Project file operations and network-dependent commands run without repeated approval. Protected `.git`, `.agents`, and `.codex` paths and files outside the workspace may still require approval. Start a new session in each worktree. Existing approved installation scope does not require another confirmation. Settings apply to new sessions and remain subject to runtime overrides and managed policy. See the [official approval documentation](https://learn.chatgpt.com/docs/agent-approvals-security).
 
@@ -128,4 +143,4 @@ Claude uses the plugin's planner and reviewer. For Codex, install the two role t
 
 Design skills delegate to the planner even when called directly. The main session relays questions and approvals. check-diff runs two reviewers for the spec and slop axes and checks again after fixes. If a role or its assigned model is unavailable, the main session explains why and asks once per session whether to run it with the main model instead. If approved, a new-context agent inheriting the main model runs with the same role instructions, and the step's report records the role, the cause, and the inherited model. Fallbacks in the session that creates the PR (do-*) are also recorded in the PR's verification section. If declined, the step stops and reports. Check the actual model in the run output.
 
-`setup-agent-environment` creates `.agent-workflow.json` and confirms permissions for the selected mode. `mergeMethod` supports `squash` (default) and `merge`. Existing deny rules require approval before removal. Auto-merge scheduling is reported separately from completed merging.
+`setup-agent-environment` creates `.stupid-rabbit/config.json` and confirms permissions for the selected mode. `mergeMethod` supports `squash` (default) and `merge`. Existing deny rules require approval before removal. Auto-merge scheduling is reported separately from completed merging.
