@@ -42,7 +42,7 @@ description: 기능·수정 작업용 브랜치와 git 워크트리를 만들고
 ## 코드 워크트리 생성 (모든 유형)
 
 1. 코드 저장소에서 `git worktree add -b 브랜치 경로`로 현재 HEAD에서 분기한다. 현재 브랜치 전환, 문서 복사, 코드 저장소 커밋은 하지 않는다.
-2. 설정에서 읽은 링크 이름을 `docsLink`, 이 스킬 디렉터리와 새 워크트리의 절대 경로를 각각 `skill_dir`, `worktree`로 두고 현재 코드 저장소에서 `sh "$skill_dir/scripts/link-settings.sh" "$worktree" "$docsLink"`를 실행한다. 새 루트의 `.stupid-rabbit`과 `<docsLink>`를 주 코드 루트의 같은 이름의 경로에 각각 연결한다. 기존 경로와 충돌하면 덮어쓰거나 이름을 임의로 바꾸지 않는다. 공통 설정 규칙으로 새 루트에서 설정과 문서를 읽을 수 있는지 확인한다.
+2. 설정에서 읽은 링크 이름을 `docsLink`, 이 스킬 디렉터리와 새 워크트리의 절대 경로를 각각 `skill_dir`, `worktree`로 두고 현재 코드 저장소에서 `sh "$skill_dir/scripts/link-settings.sh" "$worktree" "$docsLink"`를 실행한다. 새 루트의 `.lazy-rabbit`과 `<docsLink>`를 주 코드 루트의 같은 이름의 경로에 각각 연결한다. 기존 경로와 충돌하면 덮어쓰거나 이름을 임의로 바꾸지 않는다. 공통 설정 규칙으로 새 루트에서 설정과 문서를 읽을 수 있는지 확인한다.
 3. 코드 저장소에서 `git config --local branch.브랜치.baseBranch 기준브랜치`로 기준을 기록한다. feat만 같은 방식으로 `branch.브랜치.specCommit`에 승인 커밋 전체 해시를 기록한다. 기록 후 값을 다시 읽어 확인한다.
 
 2~3단계에서 실패하면 작업 브랜치, 워크트리 절대 경로, 분기 시점 코드 SHA, 기준 브랜치, feat의 승인 SHA와 스펙 경로, 누락된 설정 및 원래 요청과 목표를 보고하고 중단한다.

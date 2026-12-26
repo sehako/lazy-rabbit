@@ -1,4 +1,4 @@
-# stupid-rabbit
+# lazy-rabbit
 
 [한국어 문서 (Korean)](README.md)
 
@@ -15,7 +15,7 @@ These READMEs explain the scaffold itself. After setup, delete them or replace t
 1. Clone this repository into a directory for your new project:
 
    ```sh
-   git clone https://github.com/sehako/stupid-rabbit.git my-project
+   git clone https://github.com/sehako/lazy-rabbit.git my-project
    cd my-project
    ```
 
@@ -29,27 +29,27 @@ These READMEs explain the scaffold itself. After setup, delete them or replace t
    This changes the remote destination and preserves the scaffold's Git history. It does not push any files.
 
 3. Read [AGENTS.md](AGENTS.md) for the project guidelines and [CLAUDE.md](CLAUDE.md) for the Claude instructions.
-4. Install the `stupid-rabbit` plugin, then start code work with `/stupid-rabbit:butler` in Claude Code or the `stupid-rabbit:butler` skill in Codex. On first use, approve personal settings and a local documentation repository. If the profile is missing, approve its creation by `write-profile`. See [Code work workflow](#code-work-workflow) for the full flow.
+4. Install the `lazy-rabbit` plugin, then start code work with `/lazy-rabbit:butler` in Claude Code or the `lazy-rabbit:butler` skill in Codex. On first use, approve personal settings and a local documentation repository. If the profile is missing, approve its creation by `write-profile`. See [Code work workflow](#code-work-workflow) for the full flow.
 5. Adapt the instructions and permissions to your project. Delete `README.md` and `README.en.md`, or replace their contents with your project's documentation. Then add your application code and commit and push to your new repository when ready.
 
 ## Install as a plugin
 
-Thirteen workflow skills, three Herdr skills, and one setup skill are distributed as the `stupid-rabbit` plugin. Install it into your tool instead of copying skills into each project.
+Thirteen workflow skills, three Herdr skills, and one setup skill are distributed as the `lazy-rabbit` plugin. Install it into your tool instead of copying skills into each project.
 
 Claude Code:
 
 ```sh
-/plugin marketplace add sehako/stupid-rabbit
-/plugin install stupid-rabbit@stupid-rabbit-market
+/plugin marketplace add sehako/lazy-rabbit
+/plugin install lazy-rabbit@lazy-rabbit-market
 ```
 
 Codex:
 
 ```sh
-codex plugin marketplace add sehako/stupid-rabbit
+codex plugin marketplace add sehako/lazy-rabbit
 ```
 
-Then install `stupid-rabbit` from `/plugin` (Claude Code) or `/plugins` (Codex). In both Claude Code and Codex, installed skills carry the plugin name prefix, such as `stupid-rabbit:butler`; in Claude Code you invoke it as `/stupid-rabbit:butler`.
+Then install `lazy-rabbit` from `/plugin` (Claude Code) or `/plugins` (Codex). In both Claude Code and Codex, installed skills carry the plugin name prefix, such as `lazy-rabbit:butler`; in Claude Code you invoke it as `/lazy-rabbit:butler`.
 
 - Permission rules (`git switch`, `git config branch.*`, `git push`, `gh pr create`, and so on) are not distributed by plugins. Merge this repository's settings into the target project's `.claude/settings.json` and `.codex/rules/` yourself.
 
@@ -82,8 +82,9 @@ Then install `stupid-rabbit` from `/plugin` (Claude Code) or `/plugins` (Codex).
 }
 ```
 
-- Setup excludes `/.stupid-rabbit` and the selected link (default `/docs`) via `.git/info/exclude`. `create-worktree` links both paths to their counterparts in the primary worktree. Run `butler` in an existing worktree to add a missing link. Access to the external target may require permission. The plugin never pushes the docs repository. Back it up separately.
-- Existing users should move and commit their profile and documents to the external repository’s `main` manually. Update references relative to its root. Default directories are `specs/`, `mockups/` and `data-structures/`.
+- Setup excludes `/.lazy-rabbit` and the selected link (default `/docs`) via `.git/info/exclude`. `create-worktree` links both paths to their counterparts in the primary worktree. Run `butler` in an existing worktree to add a missing link. Access to the external target may require permission. The plugin never pushes the docs repository. Back it up separately.
+- When upgrading, install the plugin under its new name. Add `/.lazy-rabbit` to `.git/info/exclude` before renaming the previous private settings directory in the primary worktree to `.lazy-rabbit`. Do not overwrite existing settings. Keep the external docs repository and its link in place. Run `butler` in each existing worktree to link the renamed settings directory.
+- If your documents are still in the code repository, move and commit their profile and documents to the external repository’s `main` manually. Update references relative to its root. Default directories are `specs/`, `mockups/` and `data-structures/`.
 - Docs `main` holds approved designs, including features awaiting implementation. Code branches record the approval SHA in `branch.<branch>.specCommit`. Implementation and review read that revision until reapproval, which includes changes to referenced documents. Merging or closing a PR leaves documents unchanged. Revise abandoned designs manually.
 
 ### Code work workflow
@@ -102,7 +103,7 @@ Every path ends the same way: write-comments → check-diff → fix commits → 
 - `create-worktree` commits approved feature documents on docs `main` and creates a code branch and worktree. Fixes and refactors only need a code worktree. butler checks the new worktree’s setup and leaves a recommended prompt with what was agreed, and you start a new session at that path, invoke a `do-*` skill yourself, and paste the recommended prompt.
 - If linking settings or recording branch settings fails, give butler the failure report to verify the worktree and approval, then restore only missing settings.
 - Project-specific information (what counts as one independent feature per target, required spec items, documents to read, verification commands, and common principles) lives in `workflow.md`, which the skills read.
-- The workflow follows `.stupid-rabbit/config.json`: `pr` (default), `local-merge`, or `pr-merge`.
+- The workflow follows `.lazy-rabbit/config.json`: `pr` (default), `local-merge`, or `pr-merge`.
 
 | Skill | What it does | Invoked by |
 | --- | --- | --- |
@@ -127,7 +128,7 @@ Inside Herdr, invoke a skill directly with a task or shell command. The calling 
 
 - `$herdr-pane Run Codex and review README.md` starts Codex in the new pane and sends the review request.
 - `$herdr-workspace Investigate the failing tests` starts a fresh instance of the calling agent when none is specified.
-- `/stupid-rabbit:herdr-tab npm test` runs the command directly in a new tab.
+- `/lazy-rabbit:herdr-tab npm test` runs the command directly in a new tab.
 
 | Skill | Where the task runs |
 | --- | --- |
@@ -161,4 +162,4 @@ Claude uses the plugin's planner and reviewer. For Codex, install the two role t
 
 Design skills delegate to the planner even when called directly. The main session relays questions and approvals. check-diff runs two reviewers for the spec and slop axes and checks again after fixes. If a role or its assigned model is unavailable, the main session explains why and asks once per session whether to run it with the main model instead. If approved, a new-context agent inheriting the main model runs with the same role instructions, and the step's report records the role, the cause, and the inherited model. Fallbacks in the session that creates the PR (do-*) are also recorded in the PR's verification section. If declined, the step stops and reports. Check the actual model in the run output.
 
-`setup-agent-environment` creates `.stupid-rabbit/config.json` and confirms permissions for the selected mode. `mergeMethod` supports `squash` (default) and `merge`. Existing deny rules require approval before removal. Auto-merge scheduling is reported separately from completed merging.
+`setup-agent-environment` creates `.lazy-rabbit/config.json` and confirms permissions for the selected mode. `mergeMethod` supports `squash` (default) and `merge`. Existing deny rules require approval before removal. Auto-merge scheduling is reported separately from completed merging.
