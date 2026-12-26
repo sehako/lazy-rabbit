@@ -34,7 +34,7 @@ These READMEs explain the scaffold itself. After setup, delete them or replace t
 
 ## Install as a plugin
 
-Thirteen workflow skills and one setup skill are distributed as the `stupid-rabbit` plugin. Install it into your tool instead of copying skills into each project.
+Thirteen workflow skills, three Herdr skills, and one setup skill are distributed as the `stupid-rabbit` plugin. Install it into your tool instead of copying skills into each project.
 
 Claude Code:
 
@@ -59,7 +59,7 @@ Then install `stupid-rabbit` from `/plugin` (Claude Code) or `/plugins` (Codex).
 | --- | --- |
 | `AGENTS.md` | Project instructions and communication guidelines for agents |
 | `CLAUDE.md` | Project instructions for Claude Code |
-| `skills/` | Thirteen workflow skills, and `setup-agent-environment`, distributed as a plugin |
+| `skills/` | Thirteen workflow skills, three Herdr skills, and `setup-agent-environment`, distributed as a plugin |
 | `.claude-plugin/` | Claude Code plugin manifest and marketplace |
 | `plugin.json` | Codex plugin manifest |
 | `.agents/plugins/marketplace.json` | Codex marketplace |
@@ -72,16 +72,17 @@ Then install `stupid-rabbit` from `/plugin` (Claude Code) or `/plugins` (Codex).
 
 ### Personal settings and external documents
 
-`setup-agent-environment` links `.stupid-rabbit/docs` in the primary code worktree to a separate local Git repository. The suggested destination is `~/Documents/stupid-rabbit/<project-directory>`. Open `.stupid-rabbit/docs/workflow.md` to read the profile. Only delivery settings go in `.stupid-rabbit/config.json`.
+`setup-agent-environment` creates a `docs` symlink at the project root. If that name is taken, setup asks for another name, such as `docs-agent`, and preserves the existing path. The profile is at `docs/workflow.md` by default. Only the link name goes in `docsLink`. The external Git repository can have any name and location outside the code worktrees.
 
 ```json
 {
+  "docsLink": "docs",
   "finishMode": "pr",
   "mergeMethod": "squash"
 }
 ```
 
-- Setup adds `/.stupid-rabbit/` to the code repository’s local `.git/info/exclude`. Linked code worktrees share the primary worktree’s link and settings. Access to the external target may require permission. The plugin never pushes the docs repository. Back it up separately.
+- Setup excludes `/.stupid-rabbit` and the selected link (default `/docs`) via `.git/info/exclude`. `create-worktree` links both paths to their counterparts in the primary worktree. Run `butler` in an existing worktree to add a missing link. Access to the external target may require permission. The plugin never pushes the docs repository. Back it up separately.
 - Existing users should move and commit their profile and documents to the external repository’s `main` manually. Update references relative to its root. Default directories are `specs/`, `mockups/` and `data-structures/`.
 - Docs `main` holds approved designs, including features awaiting implementation. Code branches record the approval SHA in `branch.<branch>.specCommit`. Implementation and review read that revision until reapproval, which includes changes to referenced documents. Merging or closing a PR leaves documents unchanged. Revise abandoned designs manually.
 
@@ -99,7 +100,7 @@ Every path ends the same way: write-comments → check-diff → fix commits → 
 
 - feat also covers changes to existing features and refactors that need a spec change. Its target is one independent implementation unit (one backend API, one frontend screen, or one batch step). `feat-ticket` splits multi-unit feature requests and advises in chat.
 - `create-worktree` commits approved feature documents on docs `main` and creates a code branch and worktree. Fixes and refactors only need a code worktree. butler checks the new worktree’s setup and leaves a recommended prompt with what was agreed, and you start a new session at that path, invoke a `do-*` skill yourself, and paste the recommended prompt.
-- If recording branch settings fails, give butler the failure report to verify the worktree and approval, then restore only missing settings.
+- If linking settings or recording branch settings fails, give butler the failure report to verify the worktree and approval, then restore only missing settings.
 - Project-specific information (what counts as one independent feature per target, required spec items, documents to read, verification commands, and common principles) lives in `workflow.md`, which the skills read.
 - The workflow follows `.stupid-rabbit/config.json`: `pr` (default), `local-merge`, or `pr-merge`.
 
@@ -118,7 +119,23 @@ Every path ends the same way: write-comments → check-diff → fix commits → 
 | `write-pr` | Pushes and opens the pull request. | deliver-work or you |
 | `setup-agent-environment` | Sets up personal settings and local docs, then installs AGENTS.md, CLAUDE.md, the attention-kind output style, and the permission rules (Claude Code, Codex), confirming each item. | butler (after approval) or you |
 
-The skills only you invoke (`butler`, `do-*`) are kept from being invoked by the agent on its own through `disable-model-invocation` in Claude Code and `allow_implicit_invocation: false` in Codex.
+The skills only you invoke (`butler`, `do-*`, `herdr-*`) are kept from being invoked by the agent on its own through `disable-model-invocation` in Claude Code and `allow_implicit_invocation: false` in Codex.
+
+### Herdr
+
+Inside Herdr, invoke a skill directly with a task or shell command. The calling agent only creates the destination and hands off the request. The new pane runs the task in the current directory by default and receives focus.
+
+- `$herdr-pane Run Codex and review README.md` starts Codex in the new pane and sends the review request.
+- `$herdr-workspace Investigate the failing tests` starts a fresh instance of the calling agent when none is specified.
+- `/stupid-rabbit:herdr-tab npm test` runs the command directly in a new tab.
+
+| Skill | Where the task runs |
+| --- | --- |
+| `herdr-workspace` | First pane of a new workspace |
+| `herdr-tab` | First pane of a new tab in the current workspace |
+| `herdr-pane` | New pane to the right of the calling pane, or below it on request |
+
+### Permissions
 
 The Codex rules and Claude settings preapprove staging, commits, branch switches, worktree creation, origin pushes, and PR creation and viewing. The Claude settings also preapprove `git config branch.*` for recording the base branch and approved feature revision. Force pushes, delete pushes, and pushes to `main` or `master` remain prohibited; PR merges are prohibited in the default `pr` mode. Codex does not preapprove `git config --local`: prefix rules cannot limit it to `branch.*` keys, and allowing all of it would let settings such as `core.fsmonitor` or aliases run arbitrary commands. Recording branch settings may require approval. Prefix rules check standard command forms but cannot block every option order or refspec. Skills must also check push arguments and destinations. These rules are not a security boundary.
 

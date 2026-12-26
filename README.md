@@ -34,7 +34,7 @@ AI 에이전트로 코딩할 때 프로젝트 지침, 스킬, 도구 권한을 �
 
 ## 플러그인으로 설치하기
 
-워크플로 스킬 13종과 설치 스킬 1종을 `stupid-rabbit` 플러그인으로 배포합니다. 스킬을 프로젝트에 복사하지 않고 도구에 설치합니다.
+워크플로 스킬 13종, Herdr 스킬 3종, 설치 스킬 1종을 `stupid-rabbit` 플러그인으로 배포합니다. 스킬을 프로젝트에 복사하지 않고 도구에 설치합니다.
 
 Claude Code:
 
@@ -60,7 +60,7 @@ codex plugin marketplace add sehako/stupid-rabbit
 | --- | --- |
 | `AGENTS.md` | 에이전트용 프로젝트 작업 지침과 소통 방식 |
 | `CLAUDE.md` | Claude Code용 프로젝트 작업 지침 |
-| `skills/` | 플러그인으로 배포하는 코드 작업 워크플로 스킬 13종과 `setup-agent-environment` |
+| `skills/` | 플러그인으로 배포하는 코드 작업 워크플로 스킬 13종, Herdr 스킬 3종, `setup-agent-environment` |
 | `.claude-plugin/` | Claude Code용 플러그인 매니페스트와 마켓플레이스 |
 | `plugin.json` | Codex용 플러그인 매니페스트 |
 | `.agents/plugins/marketplace.json` | Codex용 마켓플레이스 |
@@ -74,16 +74,17 @@ codex plugin marketplace add sehako/stupid-rabbit
 
 ### 개인 설정과 외부 문서
 
-`setup-agent-environment`가 주 코드 루트의 `.stupid-rabbit/docs`에 프로젝트별 외부 Git 저장소를 가리키는 심볼릭 링크를 만듭니다. 기본 제안 경로는 `~/Documents/stupid-rabbit/<프로젝트 디렉터리 이름>`입니다. 프로젝트에서 `.stupid-rabbit/docs/workflow.md`를 열면 프로필을 볼 수 있습니다. `.stupid-rabbit/config.json`에는 작업 전달 설정만 둡니다.
+`setup-agent-environment`는 프로젝트 루트에 `docs` 심볼릭 링크를 만듭니다. 이미 `docs`가 있으면 기존 경로를 보존하고 설치할 때 다른 이름을 묻습니다. 예를 들어 `docs-agent`를 선택하면 프로필은 `docs-agent/workflow.md`에 있습니다. `.stupid-rabbit/config.json`의 `docsLink`에는 링크 이름만 저장합니다. 외부 Git 저장소는 코드 워크트리와 겹치지 않는 위치에 원하는 이름으로 둘 수 있습니다.
 
 ```json
 {
+  "docsLink": "docs",
   "finishMode": "pr",
   "mergeMethod": "squash"
 }
 ```
 
-- 설치 시 코드 저장소의 `.git/info/exclude`에 `/.stupid-rabbit/`을 추가합니다. 연결된 코드 워크트리에서도 주 코드 루트의 링크와 설정을 공유합니다. 링크 대상에 접근하려면 별도 승인이 필요할 수 있습니다. 문서 저장소는 푸시하지 않으므로 백업은 직접 관리하세요.
+- 설치 시 코드 저장소의 `.git/info/exclude`에 `/.stupid-rabbit`과 선택한 링크 경로(기본 `/docs`)를 추가합니다. `create-worktree`는 두 경로를 주 코드 루트의 같은 이름의 경로에 각각 연결합니다. 기존 워크트리에서 링크가 없으면 해당 위치에서 `butler`를 호출해 연결하세요. 링크 대상에 접근하려면 별도 승인이 필요할 수 있습니다. 문서 저장소는 푸시하지 않으므로 백업은 직접 관리하세요.
 - 기존 사용자는 프로필과 문서를 외부 저장소의 `main`에 직접 옮겨 커밋하고 문서 간 참조를 문서 루트 기준으로 맞춰 주세요. 기본 위치는 `specs/`, `mockups/`, `data-structures/`입니다.
 - 문서 `main`에는 구현 전이라도 승인된 설계가 들어갑니다. 코드 브랜치의 `branch.<브랜치>.specCommit`에 승인 SHA를 기록하고 재승인 전까지 구현과 검토에 같은 버전을 사용합니다. 재승인 시 참조 문서의 변경도 함께 확인합니다. PR을 병합하거나 닫아도 문서는 그대로 남습니다. 취소된 설계는 직접 정리하세요.
 
@@ -101,7 +102,7 @@ butler (설정 확인 → 프로필 확인 → 분류)
 
 - feat은 기존 기능의 변경과 스펙 수정이 필요한 리팩토링도 맡습니다. 대상은 독립된 구현 단위 하나(백엔드 API 하나, 프런트엔드 화면 하나, 배치 Step 하나)이고, 여러 단위의 feat 요청은 `feat-ticket`이 채팅으로 나눠 안내합니다.
 - `create-worktree`는 feat의 승인본을 외부 문서 `main`에 커밋한 뒤 코드 브랜치와 워크트리를 만듭니다. fix와 refactor는 코드 워크트리만 만듭니다. butler가 새 워크트리의 설치 상태를 확인한 뒤 합의한 내용을 담은 추천 프롬프트를 남기면, 사용자가 그 경로에서 새 세션을 시작해 `do-*` 스킬을 직접 호출하고 추천 프롬프트를 붙여 넣습니다.
-- 설정 기록에 실패했다면 실패 보고를 첨부해 butler에 복구를 요청하세요. 기존 워크트리와 승인본을 확인하고 누락된 설정만 기록합니다.
+- 설정 연결이나 기록에 실패했다면 실패 보고를 첨부해 butler에 복구를 요청하세요. 기존 워크트리와 승인본을 확인하고 누락된 설정만 기록합니다.
 - 프로젝트마다 달라지는 정보(대상별 독립된 기능의 정의, 스펙 필수 항목, 읽을 문서, 검증 명령, 공통 원칙)는 `workflow.md`에 두고 스킬이 읽습니다.
 - `.stupid-rabbit/config.json`의 `finishMode`에 따라 PR 생성, 로컬 병합, PR 생성 후 원격 병합을 수행합니다. 설치 기본값은 PR 생성까지입니다.
 
@@ -120,7 +121,23 @@ butler (설정 확인 → 프로필 확인 → 분류)
 | `write-pr` | 푸시하고 PR을 만듭니다. | deliver-work 또는 사용자 |
 | `setup-agent-environment` | 개인 설정과 외부 문서 저장소를 준비하고 AGENTS.md, CLAUDE.md, 출력 스타일(attention-kind), 권한 규칙(Claude Code, Codex)을 항목별로 확인받아 설치합니다. | butler(승인 후) 또는 사용자 |
 
-사용자만 호출하는 스킬(`butler`, `do-*`)은 Claude Code의 `disable-model-invocation`과 Codex의 `allow_implicit_invocation: false`로 에이전트가 스스로 부르지 못하게 했습니다.
+사용자만 호출하는 스킬(`butler`, `do-*`, `herdr-*`)은 Claude Code의 `disable-model-invocation`과 Codex의 `allow_implicit_invocation: false`로 에이전트가 스스로 부르지 못하게 했습니다.
+
+### Herdr
+
+Herdr 안에서 스킬을 직접 호출합니다. 현재 에이전트는 새 공간을 만들고 지시만 전달합니다. 실제 작업은 새 pane에서 진행합니다. 기본 작업 경로는 현재 디렉터리이며 새 pane으로 포커스가 이동합니다.
+
+- `$herdr-pane 코덱스 실행해서 README.md 검토해`는 새 pane에서 Codex를 시작해 검토를 맡깁니다.
+- `$herdr-workspace 테스트 실패 원인을 찾아줘`처럼 에이전트를 생략하면 호출한 도구와 같은 종류의 에이전트를 새로 시작합니다.
+- `/stupid-rabbit:herdr-tab npm test`는 새 탭에서 셸 명령을 바로 실행합니다.
+
+| 스킬 | 작업을 실행하는 위치 |
+| --- | --- |
+| `herdr-workspace` | 새 workspace의 첫 pane |
+| `herdr-tab` | 현재 workspace에 만든 새 탭의 첫 pane |
+| `herdr-pane` | 현재 pane 오른쪽에 만든 새 pane. 요청하면 아래로 분할합니다. |
+
+### 권한
 
 Codex 규칙과 Claude 설정은 스테이징, 커밋, 브랜치 전환, worktree 생성, origin 푸시, PR 생성·조회를 사전 승인합니다. Claude 설정은 기준 브랜치와 feat 승인 SHA 기록용 `git config branch.*`도 사전 승인합니다. 강제 푸시, 삭제 푸시, `main`·`master`로의 푸시는 금지하며 기본 `pr` 모드에서는 PR 머지도 금지합니다. 병합 모드의 권한은 설치 때 조정합니다. Codex는 `git config --local`을 사전 승인하지 않습니다. 접두사 규칙으로는 `branch.*` 키만 골라 허용할 수 없고, 전체를 허용하면 `core.fsmonitor`나 alias로 임의 명령 실행을 설정할 수 있기 때문입니다. 그래서 워크트리에서 브랜치 설정을 기록할 때 승인을 요청할 수 있습니다. 접두사 규칙은 표준 명령 형태만 검사하므로 옵션 순서가 바뀌거나 `HEAD:main` 이외의 임의 refspec으로 기본 브랜치를 가리키는 경우까지 전부 차단하지는 않습니다. 스킬의 푸시 대상·인자 확인이 함께 필요하며, 이 규칙은 보안 경계가 아닙니다.
 

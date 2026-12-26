@@ -31,7 +31,7 @@ disable-model-invocation: true
 
 ### 0. 에이전트 환경 확인
 
-`references/config.md`에 따라 주 코드 루트의 설정을 확인한다. 설정이나 문서 링크가 없거나 Git에서 무시되지 않으면 필요한 설치 항목을 알리고 승인을 받아 `setup-agent-environment`를 호출한다. 설치 후 설정을 다시 읽는다. 거절했거나 설정, 문서 링크와 로컬 제외를 확인할 수 없으면 중단한다.
+`references/config.md`에 따라 현재 작업 루트의 설정을 확인한다. 설정이나 `docsLink` 키, 워크트리 링크, 문서 링크가 없거나 Git에서 무시되지 않으면 필요한 설치 항목을 알리고 승인을 받아 `setup-agent-environment`를 호출한다. 설치 후 설정을 다시 읽는다. 거절했거나 설정, 문서 링크와 로컬 제외를 확인할 수 없으면 중단한다.
 
 `AGENTS.md`, `CLAUDE.md`, 사용 중인 도구의 권한 규칙(Claude Code는 `.claude/settings.json`의 `permissions`, Codex는 `.codex/rules/`) 중 없는 것이 있으면 사용자에게 알리고 승인받아 `setup-agent-environment`를 호출한다. 승인하지 않으면 선택 항목을 건너뛴다. 이미 있는 파일이 템플릿과 다른 것은 의도한 설정일 수 있으므로 묻지 않는다. 한 세션에서 거절했으면 다시 묻지 않는다.
 
@@ -39,7 +39,7 @@ Codex에서 설계·검토 역할이 로드되지 않았다면 `setup-agent-envi
 
 Codex의 `.codex/config.toml`이 없거나 사용자가 반복 승인 문제를 말하면 `setup-agent-environment`의 자율 실행 설정을 안내한다. 사용자가 이미 설정 적용을 요청했으면 같은 승인을 다시 묻지 않는다. 검토만 요청한 경우에는 설치하지 않는다.
 
-기존 워크트리의 설정 기록 실패를 재시도하는 경우 실패 보고를 `create-worktree`의 “설정 복구” 절에 넘긴다. 새로 분류하거나 설계하지 않고 복구 성공 후에만 원래 유형의 넘기는 규칙을 따른다.
+기존 워크트리의 설정 연결 또는 기록 실패를 재시도하는 경우 실패 보고를 `create-worktree`의 “설정 복구” 절에 넘긴다. 새로 분류하거나 설계하지 않고 복구 성공 후에만 원래 유형의 넘기는 규칙을 따른다.
 
 ### 1. 프로필 확인
 

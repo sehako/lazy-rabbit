@@ -2,10 +2,10 @@
 
 코드 작업 디렉터리에서 시작한다. 스킬의 상대 참조는 해당 스킬의 `SKILL.md` 기준이다. 새 세션과 위임받은 작업에서도 같은 절차를 따른다.
 
-1. `git rev-parse --path-format=absolute --git-common-dir`의 상위 디렉터리를 주 코드 루트로 삼는다. 연결된 워크트리에서도 이 루트의 `.stupid-rabbit/config.json`과 심볼릭 링크 `.stupid-rabbit/docs`만 사용한다.
-2. 주 코드 루트에서 `.stupid-rabbit` 자체가 링크이거나 `git ls-files -- .stupid-rabbit`에 결과가 있으면 중단한다. `git check-ignore -q`로 설정과 링크를 각각 확인한다. 누락되거나 무시되지 않으면 butler는 설치를 제안하고 다른 스킬은 setup-agent-environment를 안내한 뒤 중단한다. 설치 중에는 없는 항목을 준비할 수 있다.
-3. JSON 객체의 `finishMode`는 `pr`, `local-merge`, `pr-merge` 중 하나, `mergeMethod`는 `squash`, `merge` 중 하나다. 문서 경로는 링크에서만 얻는다.
-4. `.stupid-rabbit/docs`가 심볼릭 링크인지 확인한다. 링크의 실제 대상이 코드 저장소 및 모든 코드 워크트리와 겹치지 않는 독립 Git 저장소의 최상위인지, 현재 브랜치가 `main`인지 확인한다. 잘못된 설정, 끊어진 링크, 접근 실패, 저장소 불일치 시 경로와 원인을 알리고 중단한다. 임의로 초기화하거나 코드 저장소에 대신 쓰지 않는다.
+1. `git rev-parse --show-toplevel`이 현재 작업 루트다. 이 루트의 `.stupid-rabbit/config.json`에서 `docsLink`를 읽고 `<현재 작업 루트>/<docsLink>`를 문서 루트로 사용한다. 주 코드 루트는 `git rev-parse --path-format=absolute --git-common-dir`의 상위 디렉터리다.
+2. 주 코드 루트의 `.stupid-rabbit`은 실제 디렉터리, 연결된 워크트리의 같은 경로는 그 디렉터리를 가리키는 심볼릭 링크여야 한다. 다른 대상이나 끊어진 링크는 덮어쓰지 않고 중단한다. 양쪽 루트에서 `git ls-files -- .stupid-rabbit`에 결과가 있으면 중단한다. 각 루트에서 `git check-ignore -q .stupid-rabbit`으로 경로 자체의 제외를 확인한다. 설정·링크·제외 규칙이 누락되면 butler는 설치를 제안하고 다른 스킬은 setup-agent-environment를 안내한 뒤 중단한다. 설치 중에는 없는 항목을 준비할 수 있다.
+3. JSON 객체의 `finishMode`는 `pr`, `local-merge`, `pr-merge` 중 하나, `mergeMethod`는 `squash`, `merge` 중 하나다. `docsLink`는 루트에 만들 링크 이름 하나다. 문자 또는 숫자로 시작하고 이후 문자, 숫자, 점, 하이픈, 밑줄을 허용한다. 외부 절대 경로는 저장하지 않는다. 키가 없는 기존 설정은 설치 절차에서 링크 이름을 확인해 보완한다.
+4. 주 코드 루트와 현재 작업 루트의 `<docsLink>`가 같은 곳을 가리키는 심볼릭 링크이며 2단계와 동일하게 Git에서 추적되지 않고 제외되는지 확인한다. 설치 전 기존 `docs/`는 건드리지 않고 설치 절차에서 다른 이름을 받는다. 문서 저장소 이름과 상위 경로는 자유다. 링크의 실제 대상이 코드 저장소 및 모든 코드 워크트리와 겹치지 않는 독립 Git 저장소의 최상위인지, 현재 브랜치가 `main`인지 확인한다. 잘못된 설정, 끊어진 링크, 접근 실패, 저장소 불일치 시 경로와 원인을 알리고 중단한다. 임의로 초기화하거나 코드 저장소에 대신 쓰지 않는다.
 
 ## 문서 기준
 

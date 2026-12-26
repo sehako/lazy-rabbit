@@ -10,7 +10,7 @@ description: 화면에 보이는 변화가 있는 구현 단위의 목업 HTML�
 
 # 목업 작성
 
-먼저 `../butler/references/config.md`에 따라 개인 설정과 주 코드 루트의 `.stupid-rabbit/docs` 링크를 확인한다.
+먼저 `../butler/references/config.md`에 따라 개인 설정과 현재 작업 루트의 `docsLink`로 지정한 문서 링크를 확인한다.
 
 구현 전에 사용자가 화면을 보고 판단하게 하는 목업 HTML을 만든다. 출시 직전 수준으로 만들고, 스펙과 실제 화면 구현의 기준이 된다.
 
