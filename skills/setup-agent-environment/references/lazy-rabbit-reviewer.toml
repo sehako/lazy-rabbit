@@ -1,4 +1,4 @@
-name = "stupid_rabbit_reviewer"
+name = "lazy_rabbit_reviewer"
 description = "전달받은 검토 축, diff, 스펙과 공통 원칙으로 독립 검토한다"
 model = "gpt-6-astra"
 model_reasoning_effort = "high"

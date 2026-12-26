@@ -1,9 +1,9 @@
 {
-  "name": "stupid-rabbit-market",
-  "interface": { "displayName": "stupid-rabbit" },
+  "name": "lazy-rabbit-market",
+  "interface": { "displayName": "lazy-rabbit" },
   "plugins": [
     {
-      "name": "stupid-rabbit",
+      "name": "lazy-rabbit",
       "source": { "source": "local", "path": "./" },
       "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
       "category": "Productivity"

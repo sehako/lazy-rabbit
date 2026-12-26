@@ -1,4 +1,4 @@
-# stupid-rabbit
+# lazy-rabbit
 
 [English](README.en.md)
 
@@ -15,7 +15,7 @@ AI 에이전트로 코딩할 때 프로젝트 지침, 스킬, 도구 권한을 �
 1. 새 프로젝트용 디렉터리에 저장소를 복제합니다.
 
    ```sh
-   git clone https://github.com/sehako/stupid-rabbit.git my-project
+   git clone https://github.com/sehako/lazy-rabbit.git my-project
    cd my-project
    ```
 
@@ -29,29 +29,29 @@ AI 에이전트로 코딩할 때 프로젝트 지침, 스킬, 도구 권한을 �
    원격 연결 대상만 변경하며 스캐폴드의 Git 이력은 유지됩니다. 이 명령으로 파일이 푸시되지는 않습니다.
 
 3. [AGENTS.md](AGENTS.md)의 프로젝트 지침과 [CLAUDE.md](CLAUDE.md)의 Claude 지침을 읽습니다.
-4. 코드 작업은 `stupid-rabbit` 플러그인을 설치한 뒤 Claude Code에서 `/stupid-rabbit:butler`, Codex에서 `stupid-rabbit:butler` 스킬로 시작합니다. 처음에는 설치 승인을 받아 개인 설정과 외부 문서 저장소를 준비합니다. 프로필이 없으면 승인 후 `write-profile`이 작성합니다. 자세한 흐름은 [코드 작업 워크플로](#코드-작업-워크플로)를 참고하세요.
+4. 코드 작업은 `lazy-rabbit` 플러그인을 설치한 뒤 Claude Code에서 `/lazy-rabbit:butler`, Codex에서 `lazy-rabbit:butler` 스킬로 시작합니다. 처음에는 설치 승인을 받아 개인 설정과 외부 문서 저장소를 준비합니다. 프로필이 없으면 승인 후 `write-profile`이 작성합니다. 자세한 흐름은 [코드 작업 워크플로](#코드-작업-워크플로)를 참고하세요.
 5. 프로젝트에 맞게 지침과 권한을 조정합니다. `README.md`와 `README.en.md`는 삭제하거나 새 프로젝트의 문서로 교체하세요. 이후 애플리케이션 코드를 추가하고, 준비되면 새 저장소에 커밋하고 푸시합니다.
 
 ## 플러그인으로 설치하기
 
-워크플로 스킬 13종, Herdr 스킬 3종, 설치 스킬 1종을 `stupid-rabbit` 플러그인으로 배포합니다. 스킬을 프로젝트에 복사하지 않고 도구에 설치합니다.
+워크플로 스킬 13종, Herdr 스킬 3종, 설치 스킬 1종을 `lazy-rabbit` 플러그인으로 배포합니다. 스킬을 프로젝트에 복사하지 않고 도구에 설치합니다.
 
 Claude Code:
 
 ```sh
-/plugin marketplace add sehako/stupid-rabbit
-/plugin install stupid-rabbit@stupid-rabbit-market
+/plugin marketplace add sehako/lazy-rabbit
+/plugin install lazy-rabbit@lazy-rabbit-market
 ```
 
 Codex:
 
 ```sh
-codex plugin marketplace add sehako/stupid-rabbit
+codex plugin marketplace add sehako/lazy-rabbit
 ```
 
-이후 `/plugin`(Claude Code) 또는 `/plugins`(Codex)에서 `stupid-rabbit`을 설치합니다. 설치한 스킬은 Claude Code와 Codex 모두 `stupid-rabbit:butler`처럼 플러그인 이름을 붙여 호출합니다. Claude Code에서는 `/stupid-rabbit:butler`입니다.
+이후 `/plugin`(Claude Code) 또는 `/plugins`(Codex)에서 `lazy-rabbit`을 설치합니다. 설치한 스킬은 Claude Code와 Codex 모두 `lazy-rabbit:butler`처럼 플러그인 이름을 붙여 호출합니다. Claude Code에서는 `/lazy-rabbit:butler`입니다.
 
-- 권한 규칙(`git switch`, `git config branch.*`, `git push`, `gh pr create` 등)은 플러그인으로 배포되지 않습니다. 사용할 프로젝트의 `.claude/settings.json`과 `.codex/rules/`에 `stupid-rabbit:setup-agent-environment`가 이 저장소의 설정을 항목별로 확인받아 병합합니다.
+- 권한 규칙(`git switch`, `git config branch.*`, `git push`, `gh pr create` 등)은 플러그인으로 배포되지 않습니다. 사용할 프로젝트의 `.claude/settings.json`과 `.codex/rules/`에 `lazy-rabbit:setup-agent-environment`가 이 저장소의 설정을 항목별로 확인받아 병합합니다.
 - Codex 자율 실행 설정은 같은 스킬이 `.codex/config.toml`에 설치합니다. 프로젝트 파일 작업과 네트워크 사용은 자동으로 진행하고, 프로젝트 밖 작업은 승인을 요청합니다. 이미 승인한 설치 범위는 다시 묻지 않습니다. 새 세션부터 적용되며 실행 옵션이나 관리자 정책이 우선할 수 있습니다.
 
 ## 저장소 구성
@@ -74,7 +74,7 @@ codex plugin marketplace add sehako/stupid-rabbit
 
 ### 개인 설정과 외부 문서
 
-`setup-agent-environment`는 프로젝트 루트에 `docs` 심볼릭 링크를 만듭니다. 이미 `docs`가 있으면 기존 경로를 보존하고 설치할 때 다른 이름을 묻습니다. 예를 들어 `docs-agent`를 선택하면 프로필은 `docs-agent/workflow.md`에 있습니다. `.stupid-rabbit/config.json`의 `docsLink`에는 링크 이름만 저장합니다. 외부 Git 저장소는 코드 워크트리와 겹치지 않는 위치에 원하는 이름으로 둘 수 있습니다.
+`setup-agent-environment`는 프로젝트 루트에 `docs` 심볼릭 링크를 만듭니다. 이미 `docs`가 있으면 기존 경로를 보존하고 설치할 때 다른 이름을 묻습니다. 예를 들어 `docs-agent`를 선택하면 프로필은 `docs-agent/workflow.md`에 있습니다. `.lazy-rabbit/config.json`의 `docsLink`에는 링크 이름만 저장합니다. 외부 Git 저장소는 코드 워크트리와 겹치지 않는 위치에 원하는 이름으로 둘 수 있습니다.
 
 ```json
 {
@@ -84,8 +84,9 @@ codex plugin marketplace add sehako/stupid-rabbit
 }
 ```
 
-- 설치 시 코드 저장소의 `.git/info/exclude`에 `/.stupid-rabbit`과 선택한 링크 경로(기본 `/docs`)를 추가합니다. `create-worktree`는 두 경로를 주 코드 루트의 같은 이름의 경로에 각각 연결합니다. 기존 워크트리에서 링크가 없으면 해당 위치에서 `butler`를 호출해 연결하세요. 링크 대상에 접근하려면 별도 승인이 필요할 수 있습니다. 문서 저장소는 푸시하지 않으므로 백업은 직접 관리하세요.
-- 기존 사용자는 프로필과 문서를 외부 저장소의 `main`에 직접 옮겨 커밋하고 문서 간 참조를 문서 루트 기준으로 맞춰 주세요. 기본 위치는 `specs/`, `mockups/`, `data-structures/`입니다.
+- 설치 시 코드 저장소의 `.git/info/exclude`에 `/.lazy-rabbit`과 선택한 링크 경로(기본 `/docs`)를 추가합니다. `create-worktree`는 두 경로를 주 코드 루트의 같은 이름의 경로에 각각 연결합니다. 기존 워크트리에서 링크가 없으면 해당 위치에서 `butler`를 호출해 연결하세요. 링크 대상에 접근하려면 별도 승인이 필요할 수 있습니다. 문서 저장소는 푸시하지 않으므로 백업은 직접 관리하세요.
+- 이름 변경 전 플러그인은 새 이름으로 다시 설치하세요. 주 코드 루트의 `.git/info/exclude`에 `/.lazy-rabbit`을 추가하고 이전 개인 설정 디렉터리의 이름을 `.lazy-rabbit`으로 변경하세요. 기존 설정을 덮어쓰지 마세요. 외부 문서 저장소와 문서 링크는 그대로 두고 기존 워크트리마다 `butler`로 새 설정 링크를 연결하세요.
+- 아직 프로젝트 안에서 문서를 관리한다면 프로필과 문서를 외부 저장소의 `main`에 직접 옮겨 커밋하고 문서 간 참조를 문서 루트 기준으로 맞춰 주세요. 기본 위치는 `specs/`, `mockups/`, `data-structures/`입니다.
 - 문서 `main`에는 구현 전이라도 승인된 설계가 들어갑니다. 코드 브랜치의 `branch.<브랜치>.specCommit`에 승인 SHA를 기록하고 재승인 전까지 구현과 검토에 같은 버전을 사용합니다. 재승인 시 참조 문서의 변경도 함께 확인합니다. PR을 병합하거나 닫아도 문서는 그대로 남습니다. 취소된 설계는 직접 정리하세요.
 
 ### 코드 작업 워크플로
@@ -104,7 +105,7 @@ butler (설정 확인 → 프로필 확인 → 분류)
 - `create-worktree`는 feat의 승인본을 외부 문서 `main`에 커밋한 뒤 코드 브랜치와 워크트리를 만듭니다. fix와 refactor는 코드 워크트리만 만듭니다. butler가 새 워크트리의 설치 상태를 확인한 뒤 합의한 내용을 담은 추천 프롬프트를 남기면, 사용자가 그 경로에서 새 세션을 시작해 `do-*` 스킬을 직접 호출하고 추천 프롬프트를 붙여 넣습니다.
 - 설정 연결이나 기록에 실패했다면 실패 보고를 첨부해 butler에 복구를 요청하세요. 기존 워크트리와 승인본을 확인하고 누락된 설정만 기록합니다.
 - 프로젝트마다 달라지는 정보(대상별 독립된 기능의 정의, 스펙 필수 항목, 읽을 문서, 검증 명령, 공통 원칙)는 `workflow.md`에 두고 스킬이 읽습니다.
-- `.stupid-rabbit/config.json`의 `finishMode`에 따라 PR 생성, 로컬 병합, PR 생성 후 원격 병합을 수행합니다. 설치 기본값은 PR 생성까지입니다.
+- `.lazy-rabbit/config.json`의 `finishMode`에 따라 PR 생성, 로컬 병합, PR 생성 후 원격 병합을 수행합니다. 설치 기본값은 PR 생성까지입니다.
 
 | 스킬 | 하는 일 | 호출 |
 | --- | --- | --- |
@@ -129,7 +130,7 @@ Herdr 안에서 스킬을 직접 호출합니다. 현재 에이전트는 새 공
 
 - `$herdr-pane 코덱스 실행해서 README.md 검토해`는 새 pane에서 Codex를 시작해 검토를 맡깁니다.
 - `$herdr-workspace 테스트 실패 원인을 찾아줘`처럼 에이전트를 생략하면 호출한 도구와 같은 종류의 에이전트를 새로 시작합니다.
-- `/stupid-rabbit:herdr-tab npm test`는 새 탭에서 셸 명령을 바로 실행합니다.
+- `/lazy-rabbit:herdr-tab npm test`는 새 탭에서 셸 명령을 바로 실행합니다.
 
 | 스킬 | 작업을 실행하는 위치 |
 | --- | --- |

@@ -45,7 +45,7 @@ planner·reviewer 역할이나 그 지정 모델을 쓸 수 없을 때, 사용�
 - 바뀌지 않는 파일:
   - 설계 스킬 4개(`skills/feat-ticket`, `skills/write-spec`, `skills/write-mockup`, `skills/write-profile`)의 "실행 역할" 절, `skills/do-fix/SKILL.md`, `skills/do-refactor/SKILL.md`: butler의 역할 위임 규칙을 가리키기만 한다.
   - `skills/do-feat/SKILL.md`, `skills/deliver-work/SKILL.md`: check-diff 결과로 진행 여부를 정하는 규칙은 그대로다.
-  - `agents/planner.md`, `agents/reviewer.md`, `skills/setup-agent-environment/references/stupid-rabbit-*.toml`, `skills/setup-agent-environment/SKILL.md`, 이 저장소의 `docs/workflow.md`.
+  - `agents/planner.md`, `agents/reviewer.md`, `skills/setup-agent-environment/references/lazy-rabbit-*.toml`, `skills/setup-agent-environment/SKILL.md`, 이 저장소의 `docs/workflow.md`.
 
 ## 승인 경계 변화
 

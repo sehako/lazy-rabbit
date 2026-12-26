@@ -9,16 +9,16 @@ description: 프로젝트의 개인 설정과 외부 문서 Git 저장소를 준
 
 | 항목 | 설치 위치 | 템플릿 | 비고 |
 | --- | --- | --- | --- |
-| 개인 설정 | `.stupid-rabbit/config.json` | `config.json` | 문서 링크 이름과 작업 전달 방식을 정한다. |
+| 개인 설정 | `.lazy-rabbit/config.json` | `config.json` | 문서 링크 이름과 작업 전달 방식을 정한다. |
 | 문서 링크 | `<docsLink>` (기본 `docs`) | 없음 | 외부 문서 Git 저장소를 가리킨다. |
 | 지침 | `AGENTS.md` | `AGENTS.template.md` | 출력 스타일이 없는 에이전트용이라 `Communication Style`을 포함한다. |
 | 지침 | `CLAUDE.md` | `CLAUDE.template.md` | `Communication Style`을 뺐다. 출력 스타일과 중복되지 않게 한 것이므로 `@AGENTS.md`로 바꾸지 않는다. |
 | 출력 스타일 | `.claude/output-styles/attention-kind.md` | `attention-kind.md` | Claude Code 전용이다. |
 | 권한 | `.claude/settings.json`의 `permissions` | `claude-permissions.json` | Claude Code 전용이다. 배열에 항목을 합친다. |
-| 권한 | `.codex/rules/stupid-rabbit.rules` | `stupid-rabbit.rules` | Codex 전용이다. 파일 하나를 통째로 둔다. |
+| 권한 | `.codex/rules/lazy-rabbit.rules` | `lazy-rabbit.rules` | Codex 전용이다. 파일 하나를 통째로 둔다. |
 | Codex 자율 실행 | `.codex/config.toml` | `codex-config.toml` | 프로젝트 파일 쓰기와 네트워크 사용을 허용하고 경계 밖 작업은 승인을 요청한다. 기존 TOML의 해당 키만 병합한다. |
-| Codex 설계 역할 | `.codex/agents/stupid-rabbit-planner.toml` | `stupid-rabbit-planner.toml` | 기존 파일과 다르면 건너뛰기 또는 교체를 선택한다. |
-| Codex 검토 역할 | `.codex/agents/stupid-rabbit-reviewer.toml` | `stupid-rabbit-reviewer.toml` | 기존 파일과 다르면 건너뛰기 또는 교체를 선택한다. |
+| Codex 설계 역할 | `.codex/agents/lazy-rabbit-planner.toml` | `lazy-rabbit-planner.toml` | 기존 파일과 다르면 건너뛰기 또는 교체를 선택한다. |
+| Codex 검토 역할 | `.codex/agents/lazy-rabbit-reviewer.toml` | `lazy-rabbit-reviewer.toml` | 기존 파일과 다르면 건너뛰기 또는 교체를 선택한다. |
 
 Claude 역할은 플러그인의 `agents/`에서 제공한다. 역할 설치는 메인 세션 모델을 변경하지 않는다. Codex 역할 설치 후 새 세션에서 역할이 로드되는지 확인한다.
 
@@ -39,7 +39,7 @@ Claude 역할은 플러그인의 `agents/`에서 제공한다. 역할 설치는 
 
 ### 2. 설치 계획 확인
 
-항목마다 상태를 한 번에 보여 주고 답을 기다린다. 개인 설정은 `finishMode`(pr), `mergeMethod`(squash)를 제안한다. 사용자가 문서 저장소의 경로와 이름을 정한다. 이미 설정한 문서 링크의 대상을 우선하고 별도 지정이 없을 때만 `~/Documents/stupid-rabbit/<주 코드 루트 이름>`을 제안한다. 기존 값이 있으면 우선한다. 실제 문서 경로, 생성 또는 재사용, 로컬 제외 규칙과 쓰기 권한을 함께 확인받는다. 기존 프로젝트 문서를 탐색하거나 옮기지 않는다.
+항목마다 상태를 한 번에 보여 주고 답을 기다린다. 개인 설정은 `finishMode`(pr), `mergeMethod`(squash)를 제안한다. 사용자가 문서 저장소의 경로와 이름을 정한다. 이미 설정한 문서 링크의 대상을 우선하고 별도 지정이 없을 때만 `~/Documents/lazy-rabbit/<주 코드 루트 이름>`을 제안한다. 기존 값이 있으면 우선한다. 실제 문서 경로, 생성 또는 재사용, 로컬 제외 규칙과 쓰기 권한을 함께 확인받는다. 기존 프로젝트 문서를 탐색하거나 옮기지 않는다.
 
 문서 링크 이름(`docsLink`)은 기존 설정을 우선하고 처음에는 `docs`를 제안한다. 제외 규칙은 모든 워크트리가 공유하므로 새 이름을 정할 때는 `git worktree list --porcelain`으로 주 코드 루트와 기존 워크트리를 모두 확인한다. 어느 한 곳에서라도 해당 이름이 Git에 추적되거나 파일·디렉터리·링크(끊어진 링크 포함)로 이미 존재하면 쓰기 전에 사용자에게 다른 이름을 묻고 답을 기다린다. 예를 들어 `docs-agent`를 제안할 수 있으나 자동 선택하지 않는다. 공통 설정의 이름 규칙과 충돌 여부를 다시 확인한다. 재설치 시 이미 설정된 정상 링크는 재사용한다. 설치된 프로젝트의 추가 워크트리에서만 충돌하면 공유 설정을 임의로 변경하지 않고 알린다.
 
@@ -47,7 +47,7 @@ Claude 역할은 플러그인의 `agents/`에서 제공한다. 역할 설치는 
 - 있고 템플릿과 같은 항목: 건너뛴다고 알린다.
 - 있고 템플릿과 다른 항목: 차이를 요약해 보여 주고 병합, 건너뛰기, 교체 중에서 고르게 한다. 기본값은 건너뛰기다.
   - 지침 파일의 병합은 템플릿에만 있는 섹션을 기존 파일 끝에 더하는 것이며 기존 내용은 바꾸지 않는다.
-  - `stupid-rabbit.rules`는 병합하지 않는다. 다르면 건너뛰기와 교체 중에서 고른다.
+  - `lazy-rabbit.rules`는 병합하지 않는다. 다르면 건너뛰기와 교체 중에서 고른다.
 
 ### 3. 권한 항목 확인
 
@@ -70,10 +70,10 @@ Codex는 다음을 한 묶음으로 제시한다.
 
 개인 설정과 문서 링크는 승인받은 항목만 설치한다.
 
-1. 주 코드 루트에서 `git ls-files -- .stupid-rabbit`에 결과가 있거나 `.stupid-rabbit` 자체가 링크이면 중단한다. 선택한 링크 이름을 다시 확인한다. 충돌한 경로는 덮어쓰거나 Git에서 제외하지 않는다. 승인한 대상의 실제 경로가 코드 저장소 및 모든 코드 워크트리와 겹치지 않는지 확인한다. 공통 Git 디렉터리의 `info/exclude`에 `/.stupid-rabbit`과 선택한 이름의 `/<docsLink>`만 중복 없이 추가한다. 끝에 슬래시가 있는 기존 규칙만으로는 워크트리의 링크가 제외되지 않는다. 공유 `.gitignore`는 바꾸지 않는다.
+1. 주 코드 루트에서 `git ls-files -- .lazy-rabbit`에 결과가 있거나 `.lazy-rabbit` 자체가 링크이면 중단한다. 선택한 링크 이름을 다시 확인한다. 충돌한 경로는 덮어쓰거나 Git에서 제외하지 않는다. 승인한 대상의 실제 경로가 코드 저장소 및 모든 코드 워크트리와 겹치지 않는지 확인한다. 공통 Git 디렉터리의 `info/exclude`에 `/.lazy-rabbit`과 선택한 이름의 `/<docsLink>`만 중복 없이 추가한다. 끝에 슬래시가 있는 기존 규칙만으로는 워크트리의 링크가 제외되지 않는다. 공유 `.gitignore`는 바꾸지 않는다.
 2. 사용자 승인 범위 안에서만 문서 디렉터리 쓰기 권한을 확보한다. Claude Code는 개인 `.claude/settings.local.json`의 `permissions.additionalDirectories`, Codex는 현재 세션의 경로 승인을 사용한다. 심볼릭 링크를 통해서도 외부 경로에 별도 승인이 필요할 수 있음을 안내한다. 개인 절대 경로는 공유 파일이나 커밋에 넣지 않는다. 권한이 없으면 도구의 승인 절차를 따른다.
 3. 새 경로나 빈 디렉터리라면 `git init -b main "문서경로"`로 초기화한다. 별도 Git 저장소가 이미 있으면 루트와 main을 확인하고 재사용을 승인받은 경우만 사용한다. 비어 있지 않은 일반 디렉터리는 건드리지 않는다. 원격을 추가하거나 푸시하지 않는다.
-4. 주 코드 루트에 `.stupid-rabbit/`을 준비한다. 주 코드 루트에서 링크가 없을 때만 `ln -s "$docsPath" "./$docsLink"`로 승인된 외부 절대 경로를 연결한다. 설정에는 `docsLink`, `finishMode`, `mergeMethod`를 저장한다. 연결된 워크트리에서 설치하면 이 스킬의 절대 경로를 기준으로 `sh "$skill_dir/../create-worktree/scripts/link-settings.sh" "$worktree" "$docsLink"`를 실행한다. 주 코드 루트에 이미 설치돼 있으면 누락된 연결만 보완한다. 공통 규칙으로 현재 작업 루트의 설정과 링크를 다시 검증한다.
+4. 주 코드 루트에 `.lazy-rabbit/`을 준비한다. 주 코드 루트에서 링크가 없을 때만 `ln -s "$docsPath" "./$docsLink"`로 승인된 외부 절대 경로를 연결한다. 설정에는 `docsLink`, `finishMode`, `mergeMethod`를 저장한다. 연결된 워크트리에서 설치하면 이 스킬의 절대 경로를 기준으로 `sh "$skill_dir/../create-worktree/scripts/link-settings.sh" "$worktree" "$docsLink"`를 실행한다. 주 코드 루트에 이미 설치돼 있으면 누락된 연결만 보완한다. 공통 규칙으로 현재 작업 루트의 설정과 링크를 다시 검증한다.
 
 확정된 대로 파일을 만들거나 고친다. 필요한 디렉터리(`.claude/output-styles/`, `.codex/rules/`, `.codex/agents/`)가 없으면 만든다. JSON은 기존 키와 들여쓰기를 유지한다.
 
@@ -89,7 +89,7 @@ Codex는 다음을 한 묶음으로 제시한다.
 
 ### 6. 커밋
 
-사용자가 원하면 설치하거나 고친 파일만 스테이징해 커밋한다. 다른 변경은 섞지 않는다. 개인용 설정과 상태(`.stupid-rabbit`, 문서 링크, `.claude/settings.local.json`)은 커밋하지 않는다.
+사용자가 원하면 설치하거나 고친 파일만 스테이징해 커밋한다. 다른 변경은 섞지 않는다. 개인용 설정과 상태(`.lazy-rabbit`, 문서 링크, `.claude/settings.local.json`)은 커밋하지 않는다.
 
 - 메시지는 프로젝트의 커밋 규칙을 따른다.
 - 푸시하지 않는다.
