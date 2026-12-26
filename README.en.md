@@ -34,7 +34,7 @@ These READMEs explain the scaffold itself. After setup, delete them or replace t
 
 ## Install as a plugin
 
-Thirteen workflow skills and one setup skill are distributed as the `stupid-rabbit` plugin. Install it into your tool instead of copying skills into each project.
+Thirteen workflow skills, three Herdr skills, and one setup skill are distributed as the `stupid-rabbit` plugin. Install it into your tool instead of copying skills into each project.
 
 Claude Code:
 
@@ -59,7 +59,7 @@ Then install `stupid-rabbit` from `/plugin` (Claude Code) or `/plugins` (Codex).
 | --- | --- |
 | `AGENTS.md` | Project instructions and communication guidelines for agents |
 | `CLAUDE.md` | Project instructions for Claude Code |
-| `skills/` | Thirteen workflow skills, and `setup-agent-environment`, distributed as a plugin |
+| `skills/` | Thirteen workflow skills, three Herdr skills, and `setup-agent-environment`, distributed as a plugin |
 | `.claude-plugin/` | Claude Code plugin manifest and marketplace |
 | `plugin.json` | Codex plugin manifest |
 | `.agents/plugins/marketplace.json` | Codex marketplace |
@@ -118,7 +118,23 @@ Every path ends the same way: write-comments → check-diff → fix commits → 
 | `write-pr` | Pushes and opens the pull request. | deliver-work or you |
 | `setup-agent-environment` | Sets up personal settings and local docs, then installs AGENTS.md, CLAUDE.md, the attention-kind output style, and the permission rules (Claude Code, Codex), confirming each item. | butler (after approval) or you |
 
-The skills only you invoke (`butler`, `do-*`) are kept from being invoked by the agent on its own through `disable-model-invocation` in Claude Code and `allow_implicit_invocation: false` in Codex.
+The skills only you invoke (`butler`, `do-*`, `herdr-*`) are kept from being invoked by the agent on its own through `disable-model-invocation` in Claude Code and `allow_implicit_invocation: false` in Codex.
+
+### Herdr
+
+Inside Herdr, invoke a skill directly with a task or shell command. The calling agent only creates the destination and hands off the request. The new pane runs the task in the current directory by default and receives focus.
+
+- `$herdr-pane Run Codex and review README.md` starts Codex in the new pane and sends the review request.
+- `$herdr-workspace Investigate the failing tests` starts a fresh instance of the calling agent when none is specified.
+- `/stupid-rabbit:herdr-tab npm test` runs the command directly in a new tab.
+
+| Skill | Where the task runs |
+| --- | --- |
+| `herdr-workspace` | First pane of a new workspace |
+| `herdr-tab` | First pane of a new tab in the current workspace |
+| `herdr-pane` | New pane to the right of the calling pane, or below it on request |
+
+### Permissions
 
 The Codex rules and Claude settings preapprove staging, commits, branch switches, worktree creation, origin pushes, and PR creation and viewing. The Claude settings also preapprove `git config branch.*` for recording the base branch and approved feature revision. Force pushes, delete pushes, and pushes to `main` or `master` remain prohibited; PR merges are prohibited in the default `pr` mode. Codex does not preapprove `git config --local`: prefix rules cannot limit it to `branch.*` keys, and allowing all of it would let settings such as `core.fsmonitor` or aliases run arbitrary commands. Recording branch settings may require approval. Prefix rules check standard command forms but cannot block every option order or refspec. Skills must also check push arguments and destinations. These rules are not a security boundary.
 

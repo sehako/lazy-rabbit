@@ -34,7 +34,7 @@ AI 에이전트로 코딩할 때 프로젝트 지침, 스킬, 도구 권한을 �
 
 ## 플러그인으로 설치하기
 
-워크플로 스킬 13종과 설치 스킬 1종을 `stupid-rabbit` 플러그인으로 배포합니다. 스킬을 프로젝트에 복사하지 않고 도구에 설치합니다.
+워크플로 스킬 13종, Herdr 스킬 3종, 설치 스킬 1종을 `stupid-rabbit` 플러그인으로 배포합니다. 스킬을 프로젝트에 복사하지 않고 도구에 설치합니다.
 
 Claude Code:
 
@@ -60,7 +60,7 @@ codex plugin marketplace add sehako/stupid-rabbit
 | --- | --- |
 | `AGENTS.md` | 에이전트용 프로젝트 작업 지침과 소통 방식 |
 | `CLAUDE.md` | Claude Code용 프로젝트 작업 지침 |
-| `skills/` | 플러그인으로 배포하는 코드 작업 워크플로 스킬 13종과 `setup-agent-environment` |
+| `skills/` | 플러그인으로 배포하는 코드 작업 워크플로 스킬 13종, Herdr 스킬 3종, `setup-agent-environment` |
 | `.claude-plugin/` | Claude Code용 플러그인 매니페스트와 마켓플레이스 |
 | `plugin.json` | Codex용 플러그인 매니페스트 |
 | `.agents/plugins/marketplace.json` | Codex용 마켓플레이스 |
@@ -120,7 +120,23 @@ butler (설정 확인 → 프로필 확인 → 분류)
 | `write-pr` | 푸시하고 PR을 만듭니다. | deliver-work 또는 사용자 |
 | `setup-agent-environment` | 개인 설정과 외부 문서 저장소를 준비하고 AGENTS.md, CLAUDE.md, 출력 스타일(attention-kind), 권한 규칙(Claude Code, Codex)을 항목별로 확인받아 설치합니다. | butler(승인 후) 또는 사용자 |
 
-사용자만 호출하는 스킬(`butler`, `do-*`)은 Claude Code의 `disable-model-invocation`과 Codex의 `allow_implicit_invocation: false`로 에이전트가 스스로 부르지 못하게 했습니다.
+사용자만 호출하는 스킬(`butler`, `do-*`, `herdr-*`)은 Claude Code의 `disable-model-invocation`과 Codex의 `allow_implicit_invocation: false`로 에이전트가 스스로 부르지 못하게 했습니다.
+
+### Herdr
+
+Herdr 안에서 스킬을 직접 호출합니다. 현재 에이전트는 새 공간을 만들고 지시만 전달합니다. 실제 작업은 새 pane에서 진행합니다. 기본 작업 경로는 현재 디렉터리이며 새 pane으로 포커스가 이동합니다.
+
+- `$herdr-pane 코덱스 실행해서 README.md 검토해`는 새 pane에서 Codex를 시작해 검토를 맡깁니다.
+- `$herdr-workspace 테스트 실패 원인을 찾아줘`처럼 에이전트를 생략하면 호출한 도구와 같은 종류의 에이전트를 새로 시작합니다.
+- `/stupid-rabbit:herdr-tab npm test`는 새 탭에서 셸 명령을 바로 실행합니다.
+
+| 스킬 | 작업을 실행하는 위치 |
+| --- | --- |
+| `herdr-workspace` | 새 workspace의 첫 pane |
+| `herdr-tab` | 현재 workspace에 만든 새 탭의 첫 pane |
+| `herdr-pane` | 현재 pane 오른쪽에 만든 새 pane. 요청하면 아래로 분할합니다. |
+
+### 권한
 
 Codex 규칙과 Claude 설정은 스테이징, 커밋, 브랜치 전환, worktree 생성, origin 푸시, PR 생성·조회를 사전 승인합니다. Claude 설정은 기준 브랜치와 feat 승인 SHA 기록용 `git config branch.*`도 사전 승인합니다. 강제 푸시, 삭제 푸시, `main`·`master`로의 푸시는 금지하며 기본 `pr` 모드에서는 PR 머지도 금지합니다. 병합 모드의 권한은 설치 때 조정합니다. Codex는 `git config --local`을 사전 승인하지 않습니다. 접두사 규칙으로는 `branch.*` 키만 골라 허용할 수 없고, 전체를 허용하면 `core.fsmonitor`나 alias로 임의 명령 실행을 설정할 수 있기 때문입니다. 그래서 워크트리에서 브랜치 설정을 기록할 때 승인을 요청할 수 있습니다. 접두사 규칙은 표준 명령 형태만 검사하므로 옵션 순서가 바뀌거나 `HEAD:main` 이외의 임의 refspec으로 기본 브랜치를 가리키는 경우까지 전부 차단하지는 않습니다. 스킬의 푸시 대상·인자 확인이 함께 필요하며, 이 규칙은 보안 경계가 아닙니다.
 

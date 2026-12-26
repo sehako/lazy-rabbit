@@ -1,0 +1,6 @@
+interface:
+  display_name: "Herdr Pane"
+  short_description: "현재 Herdr pane을 분할해 새 pane에서 자연어 작업이나 셸 명령을 실행합니다"
+
+policy:
+  allow_implicit_invocation: false
