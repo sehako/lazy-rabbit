@@ -29,21 +29,12 @@ AI 에이전트로 코딩할 때 프로젝트 지침, 스킬, 도구 권한을 �
    원격 연결 대상만 변경하며 스캐폴드의 Git 이력은 유지됩니다. 이 명령으로 파일이 푸시되지는 않습니다.
 
 3. [AGENTS.md](AGENTS.md)의 프로젝트 지침과 [CLAUDE.md](CLAUDE.md)의 Claude 지침을 읽습니다.
-4. 포함된 Graphify 워크플로 또는 Claude 훅을 사용하려면 Graphify CLI를 설치합니다. [uv](https://docs.astral.sh/uv/)가 설치된 환경에서 실행합니다.
-
-   ```sh
-   uv tool install graphifyy
-   graphify --help
-   ```
-
-   에이전트가 사용하는 PATH에서 `graphify`를 실행할 수 있어야 합니다. 포함된 Claude 설정은 검색 및 파일 읽기 도구를 사용하기 전에 `graphify hook-guard`를 호출합니다. 자세한 설치 및 사용 방법은 [Graphify 스킬](.agents/skills/graphify/SKILL.md)을 참고하세요. 이 스킬은 플러그인에 포함되지 않고 Graphify가 직접 설치합니다.
-
-5. 코드 작업은 `stupid-rabbit` 플러그인을 설치한 뒤 Claude Code에서 `/stupid-rabbit:butler`, Codex에서 `stupid-rabbit:butler` 스킬로 시작합니다. 처음에는 프로젝트별 설정 문서 `docs/workflow.md`가 없으므로 butler가 알리고, 승인하면 `write-profile`이 저장소를 읽어 만듭니다. 자세한 흐름은 [코드 작업 워크플로](#코드-작업-워크플로)를 참고하세요.
-6. 프로젝트에 맞게 지침과 권한을 조정합니다. `README.md`와 `README.en.md`는 삭제하거나 새 프로젝트의 문서로 교체하세요. 이후 애플리케이션 코드를 추가하고, 준비되면 새 저장소에 커밋하고 푸시합니다.
+4. 코드 작업은 `stupid-rabbit` 플러그인을 설치한 뒤 Claude Code에서 `/stupid-rabbit:butler`, Codex에서 `stupid-rabbit:butler` 스킬로 시작합니다. 처음에는 프로젝트별 설정 문서 `docs/workflow.md`가 없으므로 butler가 알리고, 승인하면 `write-profile`이 저장소를 읽어 만듭니다. 자세한 흐름은 [코드 작업 워크플로](#코드-작업-워크플로)를 참고하세요.
+5. 프로젝트에 맞게 지침과 권한을 조정합니다. `README.md`와 `README.en.md`는 삭제하거나 새 프로젝트의 문서로 교체하세요. 이후 애플리케이션 코드를 추가하고, 준비되면 새 저장소에 커밋하고 푸시합니다.
 
 ## 플러그인으로 설치하기
 
-워크플로 스킬 13종과 Graphify 설치 스킬은 `stupid-rabbit` 플러그인으로 배포합니다. 스킬을 프로젝트에 복사하지 않고 도구에 설치합니다.
+워크플로 스킬 13종과 설치 스킬 1종을 `stupid-rabbit` 플러그인으로 배포합니다. 스킬을 프로젝트에 복사하지 않고 도구에 설치합니다.
 
 Claude Code:
 
@@ -62,7 +53,6 @@ codex plugin marketplace add sehako/stupid-rabbit
 
 - 권한 규칙(`git switch`, `git config branch.*`, `git push`, `gh pr create` 등)은 플러그인으로 배포되지 않습니다. 사용할 프로젝트의 `.claude/settings.json`과 `.codex/rules/`에 `stupid-rabbit:setup-agent-environment`가 이 저장소의 설정을 항목별로 확인받아 병합합니다.
 - Codex 자율 실행 설정은 같은 스킬이 `.codex/config.toml`에 설치합니다. 프로젝트 파일 작업과 네트워크 사용은 자동으로 진행하고, 프로젝트 밖 작업은 승인을 요청합니다. 이미 승인한 설치 범위는 다시 묻지 않습니다. 새 세션부터 적용되며 실행 옵션이나 관리자 정책이 우선할 수 있습니다.
-- Graphify 스킬은 플러그인에 포함되지 않습니다. Graphify가 없으면 `stupid-rabbit:setup-graphify`(Claude Code에서는 `/stupid-rabbit:setup-graphify`)를 호출하세요. CLI 설치, `graphify install`, 훅 설정 점검을 순서대로 처리합니다. 훅 설정은 직접 병합해야 합니다.
 
 ## 저장소 구성
 
@@ -70,12 +60,11 @@ codex plugin marketplace add sehako/stupid-rabbit
 | --- | --- |
 | `AGENTS.md` | 에이전트용 프로젝트 작업 지침과 소통 방식 |
 | `CLAUDE.md` | Claude Code용 프로젝트 작업 지침 |
-| `skills/` | 플러그인으로 배포하는 코드 작업 워크플로 스킬 13종과 `setup-graphify`, `setup-agent-environment` |
+| `skills/` | 플러그인으로 배포하는 코드 작업 워크플로 스킬 13종과 `setup-agent-environment` |
 | `.claude-plugin/` | Claude Code용 플러그인 매니페스트와 마켓플레이스 |
 | `plugin.json` | Codex용 플러그인 매니페스트 |
 | `.agents/plugins/marketplace.json` | Codex용 마켓플레이스 |
-| `.agents/skills/`, `.claude/skills/` | Graphify가 설치한 Graphify 스킬 |
-| `.claude/settings.json` | Graphify 훅과 Git·GitHub 명령 권한 |
+| `.claude/settings.json` | Git·GitHub 명령 권한 |
 | `.claude/output-styles/` | Claude 응답 스타일 지침 |
 | `.codex/rules/project.rules` | 일부 Git·GitHub 명령에 대한 Codex 승인 규칙 |
 | `.codex/config.toml` | Codex 프로젝트 파일 쓰기·네트워크 자율 실행 설정 |
@@ -113,14 +102,10 @@ butler (입구)
 | `check-diff` | 서브에이전트로 스펙 일치와 불필요한 변경을 검사합니다. | do-* |
 | `deliver-work` | 프로젝트 설정에 따라 PR 생성이나 병합을 수행합니다. | do-* |
 | `write-pr` | 푸시하고 PR을 만듭니다. | deliver-work 또는 사용자 |
-| `setup-graphify` | Graphify CLI와 스킬을 설치하고 훅 설정을 점검합니다. | 사용자 |
 | `setup-agent-environment` | AGENTS.md, CLAUDE.md, 출력 스타일(attention-kind), 권한 규칙(Claude Code, Codex)을 항목별로 확인받아 설치합니다. | butler(승인 후) 또는 사용자 |
 
-사용자만 호출하는 스킬(`butler`, `do-*`, `setup-graphify`)은 Claude Code의 `disable-model-invocation`과 Codex의 `allow_implicit_invocation: false`로 에이전트가 스스로 부르지 못하게 했습니다.
+사용자만 호출하는 스킬(`butler`, `do-*`)은 Claude Code의 `disable-model-invocation`과 Codex의 `allow_implicit_invocation: false`로 에이전트가 스스로 부르지 못하게 했습니다.
 
-### Graphify
-
-- **Graphify:** 프로젝트 내용으로 지식 그래프를 만들고 조회합니다.
 
 Codex 규칙과 Claude 설정은 스테이징, 커밋, 브랜치 전환, worktree 생성, origin 푸시, PR 생성·조회를 사전 승인합니다. Claude 설정은 기준 브랜치 기록용 `git config branch.*`도 사전 승인합니다. 강제 푸시, 삭제 푸시, `main`·`master`로의 푸시는 금지하며 기본 `pr` 모드에서는 PR 머지도 금지합니다. 병합 모드의 권한은 설치 때 조정합니다. Codex는 `git config --local`을 사전 승인하지 않습니다. 접두사 규칙으로는 `branch.*` 키만 골라 허용할 수 없고, 전체를 허용하면 `core.fsmonitor`나 alias로 임의 명령 실행을 설정할 수 있기 때문입니다. 그래서 워크트리를 만들 때 한 번 승인을 요청합니다. 접두사 규칙은 표준 명령 형태만 검사하므로 옵션 순서가 바뀌거나 `HEAD:main` 이외의 임의 refspec으로 기본 브랜치를 가리키는 경우까지 전부 차단하지는 않습니다. 스킬의 푸시 대상·인자 확인이 함께 필요하며, 이 규칙은 보안 경계가 아닙니다.
 

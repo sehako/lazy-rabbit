@@ -29,21 +29,12 @@ These READMEs explain the scaffold itself. After setup, delete them or replace t
    This changes the remote destination and preserves the scaffold's Git history. It does not push any files.
 
 3. Read [AGENTS.md](AGENTS.md) for the project guidelines and [CLAUDE.md](CLAUDE.md) for the Claude instructions.
-4. Install the Graphify CLI if you use the included Graphify workflows or Claude hooks. With [uv](https://docs.astral.sh/uv/) available:
-
-   ```sh
-   uv tool install graphifyy
-   graphify --help
-   ```
-
-   Ensure `graphify` is on the PATH available to your agent. The included Claude settings invoke `graphify hook-guard` before search and file-reading tools. See the [Graphify skill](.agents/skills/graphify/SKILL.md) for setup and usage details. This skill is not part of the plugin and is installed by Graphify itself.
-
-5. Install the `stupid-rabbit` plugin, then start code work with `/stupid-rabbit:butler` in Claude Code or the `stupid-rabbit:butler` skill in Codex. On first use the project settings document `docs/workflow.md` does not exist, so butler tells you, and `write-profile` creates it from the repository after you approve. See [Code work workflow](#code-work-workflow) for the full flow.
-6. Adapt the instructions and permissions to your project. Delete `README.md` and `README.en.md`, or replace their contents with your project's documentation. Then add your application code and commit and push to your new repository when ready.
+4. Install the `stupid-rabbit` plugin, then start code work with `/stupid-rabbit:butler` in Claude Code or the `stupid-rabbit:butler` skill in Codex. On first use the project settings document `docs/workflow.md` does not exist, so butler tells you, and `write-profile` creates it from the repository after you approve. See [Code work workflow](#code-work-workflow) for the full flow.
+5. Adapt the instructions and permissions to your project. Delete `README.md` and `README.en.md`, or replace their contents with your project's documentation. Then add your application code and commit and push to your new repository when ready.
 
 ## Install as a plugin
 
-The twelve workflow skills and the Graphify setup skill are distributed as the `stupid-rabbit` plugin. Install it into your tool instead of copying skills into each project.
+Thirteen workflow skills and one setup skill are distributed as the `stupid-rabbit` plugin. Install it into your tool instead of copying skills into each project.
 
 Claude Code:
 
@@ -61,7 +52,6 @@ codex plugin marketplace add sehako/stupid-rabbit
 Then install `stupid-rabbit` from `/plugin` (Claude Code) or `/plugins` (Codex). In both Claude Code and Codex, installed skills carry the plugin name prefix, such as `stupid-rabbit:butler`; in Claude Code you invoke it as `/stupid-rabbit:butler`.
 
 - Permission rules (`git switch`, `git config branch.*`, `git push`, `gh pr create`, and so on) are not distributed by plugins. Merge this repository's settings into the target project's `.claude/settings.json` and `.codex/rules/` yourself.
-- The Graphify skill is not part of the plugin. If Graphify is missing, invoke `stupid-rabbit:setup-graphify` (`/stupid-rabbit:setup-graphify` in Claude Code). It installs the CLI, runs `graphify install`, and checks the hook settings in order. You still merge the hook settings yourself.
 
 ## Repository contents
 
@@ -69,12 +59,11 @@ Then install `stupid-rabbit` from `/plugin` (Claude Code) or `/plugins` (Codex).
 | --- | --- |
 | `AGENTS.md` | Project instructions and communication guidelines for agents |
 | `CLAUDE.md` | Project instructions for Claude Code |
-| `skills/` | Thirteen code work workflow skills, `setup-graphify`, and `setup-agent-environment`, distributed as a plugin |
+| `skills/` | Thirteen workflow skills, and `setup-agent-environment`, distributed as a plugin |
 | `.claude-plugin/` | Claude Code plugin manifest and marketplace |
 | `plugin.json` | Codex plugin manifest |
 | `.agents/plugins/marketplace.json` | Codex marketplace |
-| `.agents/skills/`, `.claude/skills/` | Graphify skill installed by Graphify |
-| `.claude/settings.json` | Graphify hooks and Git and GitHub command permissions |
+| `.claude/settings.json` | Git and GitHub command permissions |
 | `.claude/output-styles/` | Claude communication style instructions |
 | `.codex/rules/project.rules` | Codex approval rules for selected Git and GitHub commands |
 | `skills-lock.json` | Source and hash metadata for external skills recorded by the installer. It is empty because no external skills are included. |
@@ -110,14 +99,10 @@ Every path ends the same way: write-comments → check-diff → fix commits → 
 | `write-comments` | Cleans comments on changed functions so they state only the behavior each function is responsible for. Removes only the comments inside functions that this branch added and keeps the ones that were already there. | do-* |
 | `check-diff` | Uses subagents to check spec conformance and unnecessary changes. | do-* |
 | `write-pr` | Pushes and opens the pull request. | do-* |
-| `setup-graphify` | Installs the Graphify CLI and skill and checks the hook settings. | you |
 | `setup-agent-environment` | Installs AGENTS.md, CLAUDE.md, the attention-kind output style, and the permission rules (Claude Code, Codex), confirming each item. | butler (after approval) or you |
 
-The skills only you invoke (`butler`, `do-*`, `setup-graphify`) are kept from being invoked by the agent on its own through `disable-model-invocation` in Claude Code and `allow_implicit_invocation: false` in Codex.
+The skills only you invoke (`butler`, `do-*`) are kept from being invoked by the agent on its own through `disable-model-invocation` in Claude Code and `allow_implicit_invocation: false` in Codex.
 
-### Graphify
-
-- **Graphify:** build and query a knowledge graph of project content.
 
 The Codex rules and Claude settings preapprove staging, commits, branch switches, worktree creation, origin pushes, and PR creation and viewing. The Claude settings also preapprove `git config branch.*` for recording the base branch. Force pushes, delete pushes, and pushes to `main` or `master` remain prohibited; PR merges are prohibited in the default `pr` mode. Codex does not preapprove `git config --local`: prefix rules cannot limit it to `branch.*` keys, and allowing all of it would let settings such as `core.fsmonitor` or aliases run arbitrary commands. Worktree creation therefore asks for approval once. Prefix rules check standard command forms but cannot block every option order or refspec. Skills must also check push arguments and destinations. These rules are not a security boundary.
 
