@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # 리팩토링
 
-먼저 `../butler/references/config.md`에 따라 개인 설정과 현재 작업 루트의 `docsLink`로 지정한 문서 링크를 확인한다.
+먼저 `../butler/references/config.md`에 따라 개인 설정과 현재 워크트리의 문서 루트를 확인한다.
 
 동작은 그대로 두고 구조만 바꾼다. 목표 구조는 사용자와 합의한 뒤에만 옮긴다.
 

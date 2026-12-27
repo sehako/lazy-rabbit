@@ -29,7 +29,7 @@ These READMEs explain the scaffold itself. After setup, delete them or replace t
    This changes the remote destination and preserves the scaffold's Git history. It does not push any files.
 
 3. Read [AGENTS.md](AGENTS.md) for the project guidelines and [CLAUDE.md](CLAUDE.md) for the Claude instructions.
-4. Install the `lazy-rabbit` plugin, then start code work with `/lazy-rabbit:butler` in Claude Code or the `lazy-rabbit:butler` skill in Codex. On first use, approve personal settings and a local documentation repository. If the profile is missing, approve its creation by `write-profile`. See [Code work workflow](#code-work-workflow) for the full flow.
+4. Install the `lazy-rabbit` plugin, then start code work with `/lazy-rabbit:butler` in Claude Code or the `lazy-rabbit:butler` skill in Codex. On first use, approve personal settings and choose where to store documents. If the profile is missing, approve its creation by `write-profile`. See [Code work workflow](#code-work-workflow) for the full flow.
 5. Adapt the instructions and permissions to your project. Delete `README.md` and `README.en.md`, or replace their contents with your project's documentation. Then add your application code and commit and push to your new repository when ready.
 
 ## Install as a plugin
@@ -70,22 +70,27 @@ Then install `lazy-rabbit` from `/plugin` (Claude Code) or `/plugins` (Codex). I
 
 ## Included workflows
 
-### Personal settings and external documents
+### Personal settings and documents
 
-`setup-agent-environment` creates a `docs` symlink at the project root. If that name is taken, setup asks for another name, such as `docs-agent`, and preserves the existing path. The profile is at `docs/workflow.md` by default. Only the link name goes in `docsLink`. The external Git repository can have any name and location outside the code worktrees.
+On first setup, `setup-agent-environment` asks where to keep documents and confirms the path. It recommends internal storage if Git tracks `docs/`. All worktrees reuse the choice in `.lazy-rabbit/config.json`.
+
+- **Internal** uses a project-relative `docsDir`. The profile is committed on the current branch. Approved specs are committed on the feature branch and reviewed with code in the same PR.
+- **External** uses `docsLink` instead of `docsDir` to store the symlink name. Existing settings keep working. Setup asks for a different name if the path is taken. All worktrees share a separate Git repository outside the code worktrees.
+
+In this internal example, the profile is at `docs/workflow.md`.
 
 ```json
 {
-  "docsLink": "docs",
+  "docsDir": "docs",
   "finishMode": "pr",
   "mergeMethod": "squash"
 }
 ```
 
-- Setup excludes `/.lazy-rabbit` and the selected link (default `/docs`) via `.git/info/exclude`. `create-worktree` links both paths to their counterparts in the primary worktree. Run `butler` in an existing worktree to add a missing link. Access to the external target may require permission. The plugin never pushes the docs repository. Back it up separately.
+- All worktrees share the Git-excluded `.lazy-rabbit` settings. External setup also excludes the selected link (default `/docs`) via `.git/info/exclude`. `create-worktree` links both paths to their counterparts in the primary worktree. Run `butler` in an existing worktree to add a missing link. Access to the external target may require permission. The plugin never pushes the docs repository. Back it up separately.
 - When upgrading, install the plugin under its new name. Add `/.lazy-rabbit` to `.git/info/exclude` before renaming the previous private settings directory in the primary worktree to `.lazy-rabbit`. Do not overwrite existing settings. Keep the external docs repository and its link in place. Run `butler` in each existing worktree to link the renamed settings directory.
-- If your documents are still in the code repository, move and commit their profile and documents to the external repository’s `main` manually. Update references relative to its root. Default directories are `specs/`, `mockups/` and `data-structures/`.
-- Docs `main` holds approved designs, including features awaiting implementation. Code branches record the approval SHA in `branch.<branch>.specCommit`. Implementation and review read that revision until reapproval, which includes changes to referenced documents. Merging or closing a PR leaves documents unchanged. Revise abandoned designs manually.
+- Use paths relative to the documentation root in either mode. Default directories are `specs/`, `mockups/` and `data-structures/`.
+- Code branches record the approval SHA in `branch.<branch>.specCommit`. Implementation and review read that revision until reapproval, which includes changes to referenced documents. In external mode, merging or closing a PR leaves approved designs on docs `main`. Revise abandoned designs manually.
 
 ### Code work workflow
 
@@ -100,7 +105,7 @@ Every path ends the same way: write-comments → check-diff → fix commits → 
 ```
 
 - feat also covers changes to existing features and refactors that need a spec change. Its target is one independent implementation unit (one backend API, one frontend screen, or one batch step). `feat-ticket` splits multi-unit feature requests and advises in chat.
-- `create-worktree` commits approved feature documents on docs `main` and creates a code branch and worktree. Fixes and refactors only need a code worktree. butler checks the new worktree’s setup and leaves a recommended prompt with what was agreed, and you start a new session at that path, invoke a `do-*` skill yourself, and paste the recommended prompt.
+- `create-worktree` commits approved feature documents in the selected location and creates a code branch and worktree. Fixes and refactors only need a code worktree. butler checks the new worktree’s setup and leaves a recommended prompt with what was agreed, and you start a new session at that path, invoke a `do-*` skill yourself, and paste the recommended prompt.
 - If linking settings or recording branch settings fails, give butler the failure report to verify the worktree and approval, then restore only missing settings.
 - Project-specific information (what counts as one independent feature per target, required spec items, documents to read, verification commands, and common principles) lives in `workflow.md`, which the skills read.
 - The workflow follows `.lazy-rabbit/config.json`: `pr` (default), `local-merge`, or `pr-merge`.
@@ -112,13 +117,13 @@ Every path ends the same way: write-comments → check-diff → fix commits → 
 | `write-spec` | Writes or edits the spec for one independent unit, without implementation details. | butler or you |
 | `write-mockup` | Builds a mockup HTML before the spec without asking when the screen changes, and reports the behaviors and states it assumed. | write-spec |
 | `feat-ticket` | Splits a large request into independent units and advises in chat. | butler |
-| `create-worktree` | Commits approved feature documents in the docs repository and creates the code worktree. | butler (after spec approval or goal confirmation) |
+| `create-worktree` | Commits approved feature documents in the selected location and creates the code worktree. | butler (after spec approval or goal confirmation) |
 | `do-feat`, `do-fix`, `do-refactor` | Implement. | You (in the worktree session) |
 | `write-comments` | Cleans comments on changed functions so they state only the behavior each function is responsible for. Removes only the comments inside functions that this branch added and keeps the ones that were already there. | do-* |
 | `check-diff` | Uses subagents to check spec conformance and unnecessary changes. | do-* |
 | `deliver-work` | Delivers changes according to the configured mode. | do-* |
 | `write-pr` | Pushes and opens the pull request. | deliver-work or you |
-| `setup-agent-environment` | Sets up personal settings and local docs, then installs AGENTS.md, CLAUDE.md, the attention-kind output style, and the permission rules (Claude Code, Codex), confirming each item. | butler (after approval) or you |
+| `setup-agent-environment` | Sets up personal settings and document storage, then installs AGENTS.md, CLAUDE.md, the attention-kind output style, and the permission rules (Claude Code, Codex), confirming each item. | butler (after approval) or you |
 
 The skills only you invoke (`butler`, `do-*`, `herdr-*`) are kept from being invoked by the agent on its own through `disable-model-invocation` in Claude Code and `allow_implicit_invocation: false` in Codex.
 

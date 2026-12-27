@@ -29,7 +29,7 @@ AI 에이전트로 코딩할 때 프로젝트 지침, 스킬, 도구 권한을 �
    원격 연결 대상만 변경하며 스캐폴드의 Git 이력은 유지됩니다. 이 명령으로 파일이 푸시되지는 않습니다.
 
 3. [AGENTS.md](AGENTS.md)의 프로젝트 지침과 [CLAUDE.md](CLAUDE.md)의 Claude 지침을 읽습니다.
-4. 코드 작업은 `lazy-rabbit` 플러그인을 설치한 뒤 Claude Code에서 `/lazy-rabbit:butler`, Codex에서 `lazy-rabbit:butler` 스킬로 시작합니다. 처음에는 설치 승인을 받아 개인 설정과 외부 문서 저장소를 준비합니다. 프로필이 없으면 승인 후 `write-profile`이 작성합니다. 자세한 흐름은 [코드 작업 워크플로](#코드-작업-워크플로)를 참고하세요.
+4. 코드 작업은 `lazy-rabbit` 플러그인을 설치한 뒤 Claude Code에서 `/lazy-rabbit:butler`, Codex에서 `lazy-rabbit:butler` 스킬로 시작합니다. 처음에는 설치 승인을 받아 문서 저장 방식과 경로를 정합니다. 프로필이 없으면 승인 후 `write-profile`이 작성합니다. 자세한 흐름은 [코드 작업 워크플로](#코드-작업-워크플로)를 참고하세요.
 5. 프로젝트에 맞게 지침과 권한을 조정합니다. `README.md`와 `README.en.md`는 삭제하거나 새 프로젝트의 문서로 교체하세요. 이후 애플리케이션 코드를 추가하고, 준비되면 새 저장소에 커밋하고 푸시합니다.
 
 ## 플러그인으로 설치하기
@@ -72,22 +72,27 @@ codex plugin marketplace add sehako/lazy-rabbit
 
 ## 포함된 워크플로
 
-### 개인 설정과 외부 문서
+### 개인 설정과 문서
 
-`setup-agent-environment`는 프로젝트 루트에 `docs` 심볼릭 링크를 만듭니다. 이미 `docs`가 있으면 기존 경로를 보존하고 설치할 때 다른 이름을 묻습니다. 예를 들어 `docs-agent`를 선택하면 프로필은 `docs-agent/workflow.md`에 있습니다. `.lazy-rabbit/config.json`의 `docsLink`에는 링크 이름만 저장합니다. 외부 Git 저장소는 코드 워크트리와 겹치지 않는 위치에 원하는 이름으로 둘 수 있습니다.
+최초 설치 시 `setup-agent-environment`가 문서를 어디에서 관리할지 묻고 경로를 확인합니다. 기존 `docs/`가 Git에 등록돼 있으면 내부 관리를 추천합니다. 선택은 `.lazy-rabbit/config.json`에 저장하며 워크트리마다 다시 묻지 않습니다.
+
+- **프로젝트 내부**는 `docsDir`에 프로젝트 기준 상대 경로를 저장합니다. 프로필은 현재 브랜치에, 승인된 스펙은 작업 브랜치에 커밋합니다. 코드와 문서를 같은 PR로 검토합니다.
+- **프로젝트 외부**는 아래 예시에서 `docsDir` 대신 `docsLink`에 링크 이름을 저장합니다. 기존 `docsLink` 설정도 그대로 사용합니다. 이름이 겹치면 기존 경로를 보존하고 다른 이름을 묻습니다. 모든 워크트리가 코드 저장소 밖의 독립 Git 저장소를 공유합니다.
+
+내부 설정 예시에서 프로필은 `docs/workflow.md`입니다.
 
 ```json
 {
-  "docsLink": "docs",
+  "docsDir": "docs",
   "finishMode": "pr",
   "mergeMethod": "squash"
 }
 ```
 
-- 설치 시 코드 저장소의 `.git/info/exclude`에 `/.lazy-rabbit`과 선택한 링크 경로(기본 `/docs`)를 추가합니다. `create-worktree`는 두 경로를 주 코드 루트의 같은 이름의 경로에 각각 연결합니다. 기존 워크트리에서 링크가 없으면 해당 위치에서 `butler`를 호출해 연결하세요. 링크 대상에 접근하려면 별도 승인이 필요할 수 있습니다. 문서 저장소는 푸시하지 않으므로 백업은 직접 관리하세요.
+- `.lazy-rabbit` 설정은 모든 워크트리가 공유하며 Git에서 제외합니다. 외부 방식을 선택하면 코드 저장소의 `.git/info/exclude`에 선택한 링크 경로(기본 `/docs`)를 추가합니다. `create-worktree`는 두 경로를 주 코드 루트의 같은 이름의 경로에 각각 연결합니다. 기존 워크트리에서 링크가 없으면 해당 위치에서 `butler`를 호출해 연결하세요. 링크 대상에 접근하려면 별도 승인이 필요할 수 있습니다. 문서 저장소는 푸시하지 않으므로 백업은 직접 관리하세요.
 - 이름 변경 전 플러그인은 새 이름으로 다시 설치하세요. 주 코드 루트의 `.git/info/exclude`에 `/.lazy-rabbit`을 추가하고 이전 개인 설정 디렉터리의 이름을 `.lazy-rabbit`으로 변경하세요. 기존 설정을 덮어쓰지 마세요. 외부 문서 저장소와 문서 링크는 그대로 두고 기존 워크트리마다 `butler`로 새 설정 링크를 연결하세요.
-- 아직 프로젝트 안에서 문서를 관리한다면 프로필과 문서를 외부 저장소의 `main`에 직접 옮겨 커밋하고 문서 간 참조를 문서 루트 기준으로 맞춰 주세요. 기본 위치는 `specs/`, `mockups/`, `data-structures/`입니다.
-- 문서 `main`에는 구현 전이라도 승인된 설계가 들어갑니다. 코드 브랜치의 `branch.<브랜치>.specCommit`에 승인 SHA를 기록하고 재승인 전까지 구현과 검토에 같은 버전을 사용합니다. 재승인 시 참조 문서의 변경도 함께 확인합니다. PR을 병합하거나 닫아도 문서는 그대로 남습니다. 취소된 설계는 직접 정리하세요.
+- 두 방식 모두 문서 간 참조는 문서 루트 기준입니다. 기본 위치는 `specs/`, `mockups/`, `data-structures/`입니다.
+- 코드 브랜치의 `branch.<브랜치>.specCommit`에 승인 SHA를 기록하고 재승인 전까지 구현과 검토에 같은 버전을 사용합니다. 재승인 시 참조 문서의 변경도 함께 확인합니다. 외부 방식에서는 PR을 병합하거나 닫아도 문서 `main`에 승인본이 남습니다. 취소된 설계는 직접 정리하세요.
 
 ### 코드 작업 워크플로
 
@@ -102,7 +107,7 @@ butler (설정 확인 → 프로필 확인 → 분류)
 ```
 
 - feat은 기존 기능의 변경과 스펙 수정이 필요한 리팩토링도 맡습니다. 대상은 독립된 구현 단위 하나(백엔드 API 하나, 프런트엔드 화면 하나, 배치 Step 하나)이고, 여러 단위의 feat 요청은 `feat-ticket`이 채팅으로 나눠 안내합니다.
-- `create-worktree`는 feat의 승인본을 외부 문서 `main`에 커밋한 뒤 코드 브랜치와 워크트리를 만듭니다. fix와 refactor는 코드 워크트리만 만듭니다. butler가 새 워크트리의 설치 상태를 확인한 뒤 합의한 내용을 담은 추천 프롬프트를 남기면, 사용자가 그 경로에서 새 세션을 시작해 `do-*` 스킬을 직접 호출하고 추천 프롬프트를 붙여 넣습니다.
+- `create-worktree`는 feat의 코드 브랜치와 워크트리를 만들고 선택한 방식으로 승인본을 커밋합니다. fix와 refactor는 코드 워크트리만 만듭니다. butler가 새 워크트리의 설치 상태를 확인한 뒤 합의한 내용을 담은 추천 프롬프트를 남기면, 사용자가 그 경로에서 새 세션을 시작해 `do-*` 스킬을 직접 호출하고 추천 프롬프트를 붙여 넣습니다.
 - 설정 연결이나 기록에 실패했다면 실패 보고를 첨부해 butler에 복구를 요청하세요. 기존 워크트리와 승인본을 확인하고 누락된 설정만 기록합니다.
 - 프로젝트마다 달라지는 정보(대상별 독립된 기능의 정의, 스펙 필수 항목, 읽을 문서, 검증 명령, 공통 원칙)는 `workflow.md`에 두고 스킬이 읽습니다.
 - `.lazy-rabbit/config.json`의 `finishMode`에 따라 PR 생성, 로컬 병합, PR 생성 후 원격 병합을 수행합니다. 설치 기본값은 PR 생성까지입니다.
@@ -114,13 +119,13 @@ butler (설정 확인 → 프로필 확인 → 분류)
 | `write-spec` | 독립된 구현 단위의 스펙을 작성하거나 수정합니다. 구현 세부는 쓰지 않습니다. | butler 또는 사용자 |
 | `write-mockup` | 화면 변화가 있을 때 스펙보다 먼저 묻지 않고 목업 HTML을 만들며, 가정한 행동·상태를 목록으로 보고합니다. | write-spec |
 | `feat-ticket` | 큰 요청을 독립된 단위로 나눠 채팅으로 안내합니다. | butler |
-| `create-worktree` | feat 승인본을 문서 저장소에 커밋하고 코드 워크트리를 만듭니다. | butler(스펙 승인 또는 목표 확인 후) |
+| `create-worktree` | feat 승인본을 선택한 위치에 커밋하고 코드 워크트리를 만듭니다. | butler(스펙 승인 또는 목표 확인 후) |
 | `do-feat`, `do-fix`, `do-refactor` | 구현합니다. | 사용자(워크트리 세션) |
 | `write-comments` | 바뀐 함수의 주석을 함수가 책임지는 행위만 남기도록 정리합니다. 함수 내부 주석은 이번 브랜치가 추가한 것만 지우고 원래 있던 것은 남깁니다. | do-* |
 | `check-diff` | 서브에이전트로 스펙 일치와 불필요한 변경을 검사합니다. | do-* |
 | `deliver-work` | 프로젝트 설정에 따라 PR 생성이나 병합을 수행합니다. | do-* |
 | `write-pr` | 푸시하고 PR을 만듭니다. | deliver-work 또는 사용자 |
-| `setup-agent-environment` | 개인 설정과 외부 문서 저장소를 준비하고 AGENTS.md, CLAUDE.md, 출력 스타일(attention-kind), 권한 규칙(Claude Code, Codex)을 항목별로 확인받아 설치합니다. | butler(승인 후) 또는 사용자 |
+| `setup-agent-environment` | 개인 설정과 문서 저장 위치를 정하고 AGENTS.md, CLAUDE.md, 출력 스타일(attention-kind), 권한 규칙(Claude Code, Codex)을 항목별로 확인받아 설치합니다. | butler(승인 후) 또는 사용자 |
 
 사용자만 호출하는 스킬(`butler`, `do-*`, `herdr-*`)은 Claude Code의 `disable-model-invocation`과 Codex의 `allow_implicit_invocation: false`로 에이전트가 스스로 부르지 못하게 했습니다.
 
